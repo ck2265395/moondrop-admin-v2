@@ -599,6 +599,12 @@ const MODULE_ENUM: Record<string, string> = {
   'virtual-sound-card-eq-config': '虚拟声卡静态EQ配置',
   'virtual-sound-card-drc-preset': '虚拟声卡动态DRC预设',
   'qa-category': '通用QA',
+  'promote-position': '图片位',
+  promote: '内部图片',
+  wallpaper: '壁纸',
+  icon: '图标',
+  profilepics: '头像',
+  'asset-storage': '文件存储',
 };
 
 const moduleText = (module: string): string => MODULE_ENUM[module] || module;

@@ -548,6 +548,8 @@ export default function BasicLayout() {
             marginTop: 56,
             marginLeft: hasSider && !isMobile ? siderWidth : 0,
             minHeight: 'calc(100vh - 56px)',
+            // flex 子项默认 min-width:auto，宽表格会把 Content 撑出视口导致整页横向滚动条
+            minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
           }}
