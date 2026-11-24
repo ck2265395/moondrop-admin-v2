@@ -605,6 +605,10 @@ const MODULE_ENUM: Record<string, string> = {
   icon: '图标',
   profilepics: '头像',
   'asset-storage': '文件存储',
+  'user-feedback': '用户反馈',
+  'peq-config-comment': 'PEQ评论',
+  'headphone-model': '耳机型号',
+  'global-config': '全局配置',
 };
 
 const moduleText = (module: string): string => MODULE_ENUM[module] || module;

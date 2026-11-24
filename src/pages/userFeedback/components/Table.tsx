@@ -130,7 +130,10 @@ export default function UserFeedbackTable() {
           },
         }}
         search={false}
-        scroll={{ x: 'max-content' }}
+        // 15 列固定宽度合计约 2100px，桌面端若用 x:'max-content' 表格会按内容撑开，
+        // 导致表格底部一直有横向滚动条。桌面端改为 x:true（auto 布局按容器收缩、长文本换行），
+        // 仅在内容确实放不下时才横向滚动；移动端保持 max-content 横向滚动。
+        scroll={md ? { x: true } : { x: 'max-content' }}
         columns={[
           {
             align: 'center',
@@ -258,14 +261,12 @@ export default function UserFeedbackTable() {
             title: '左耳序列号',
             dataIndex: 'snLeft',
             width: 90,
-            ellipsis: true,
           },
           {
             align: 'left',
             title: '右耳序列号',
             dataIndex: 'snRight',
             width: 90,
-            ellipsis: true,
           },
           {
             align: 'center',
