@@ -52,6 +52,7 @@ interface Props {
   data?: GetOtaConfigAllRes;
   reload?: () => void;
   link?: boolean;
+  buttonType?: 'primary' | 'default';
   icon?: ReactNode;
   // 历史参数（分类树结构时期，新建子节点时传所属父节点信息），分类类型已废弃
   // initParam: {
@@ -61,7 +62,7 @@ interface Props {
 }
 
 export default (props: Props) => {
-  const { data, reload, link, icon } = props;
+  const { data, reload, link, icon, buttonType = 'primary' } = props;
   const [form] = Form.useForm<FormData>();
   const { md } = Grid.useBreakpoint();
   const drawerWidth = md ? 400 : '100%';
@@ -229,7 +230,7 @@ export default (props: Props) => {
           </Tooltip>
         ) : (
           <Button
-            type={link ? 'link' : 'primary'}
+            type={link ? 'link' : buttonType}
             size={link ? 'small' : 'middle'}
             style={link ? { padding: 0, height: 'auto' } : undefined}
           >

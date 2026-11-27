@@ -325,9 +325,11 @@ export default () => {
                     />
                   )} */}
                   {record.type === OtaConfigType.CONFIG && <EQ otaConfigUuid={record.uuid} />}
-                  {record.type === OtaConfigType.CONFIG && <Voice otaConfigUuid={record.uuid} />}
+                  {record.type === OtaConfigType.CONFIG && (
+                    <Voice otaConfigUuid={record.uuid} buttonType="default" />
+                  )}
                   <Button
-                    type="primary"
+                    type="default"
                     loading={duplicatingUuid === record.uuid}
                     disabled={Boolean(duplicatingUuid)}
                     onClick={duplicateConfirm}
@@ -335,6 +337,7 @@ export default () => {
                     创建副本
                   </Button>
                   <Add
+                    buttonType="default"
                     reload={actionRef.current?.reload}
                     data={{
                       ...record,

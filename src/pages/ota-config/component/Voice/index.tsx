@@ -11,11 +11,12 @@ type FormData = Omit<PostOtaConfigVoiceReq, 'otaConfigUuid'>;
 interface Props {
   otaConfigUuid: string;
   link?: boolean;
+  buttonType?: 'primary' | 'default';
   icon?: ReactNode;
 }
 
 export default (props: Props) => {
-  const { otaConfigUuid, link, icon } = props;
+  const { otaConfigUuid, link, icon, buttonType = 'primary' } = props;
   const { md } = Grid.useBreakpoint();
   const [form] = Form.useForm<FormData>();
 
@@ -75,7 +76,7 @@ export default (props: Props) => {
           </Tooltip>
         ) : (
           <Button
-            type={link ? 'link' : 'primary'}
+            type={link ? 'link' : buttonType}
             size={link ? 'small' : 'middle'}
             style={link ? { padding: 0, height: 'auto' } : undefined}
           >
