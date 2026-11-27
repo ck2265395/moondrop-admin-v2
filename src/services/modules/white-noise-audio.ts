@@ -15,6 +15,11 @@ export interface GetWhiteNoiseAudioReq extends PageFilter {
   status?: number;
 }
 
+export interface GetWhiteNoiseAudioTagItem {
+  uuid?: string;
+  name: string;
+}
+
 export interface GetWhiteNoiseAudioRes {
   uuid: string;
   title: string;
@@ -30,7 +35,7 @@ export interface GetWhiteNoiseAudioRes {
   pic?: string;
   type: WhiteNoiseAudioType;
   status: number;
-  tags: string[];
+  tags: GetWhiteNoiseAudioTagItem[];
   iconUuid?: string;
 }
 
@@ -47,7 +52,7 @@ export interface PostWhiteNoiseAudioReq {
   file: string;
   pic?: string;
   type: WhiteNoiseAudioType;
-  tags?: string[];
+  tagUuids?: string[];
   iconUuid?: string;
   status?: number;
 }

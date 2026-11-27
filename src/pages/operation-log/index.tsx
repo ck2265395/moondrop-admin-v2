@@ -568,6 +568,7 @@ const ACTION_ENUM = {
   update: { text: '修改' },
   delete: { text: '删除' },
   audit: { text: '审核' },
+  backfill: { text: '回填' },
   'sync-push': { text: '推送同步' },
 };
 
@@ -594,6 +595,7 @@ const MODULE_ENUM: Record<string, string> = {
   'response-lib': '频响库',
   'response-lib-tags': '频响库标签',
   'white-noise-audio': '白噪音音频',
+  'white-noise-audio-tag': '白噪音标签',
   'system-config': '系统配置',
   'virtual-sound-card-channel': '虚拟声卡通道',
   'virtual-sound-card-eq-config': '虚拟声卡静态EQ配置',
