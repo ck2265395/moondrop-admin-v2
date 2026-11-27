@@ -334,6 +334,10 @@ export default (props: Props) => {
     });
 
     newValues.isDisplay = getDisplayCode(val.isDisplay);
+    // 名称字段已不再展示，创建时用型号写入名称
+    if (!data?.uuid) {
+      newValues.name = val.model;
+    }
     // 关闭 Dongle 升级时清空支持类型，避免残留脏数据
     newValues.dongleUpgradeTypes = val.isDongleUpgradable ? val.dongleUpgradeTypes ?? [] : [];
 
@@ -359,7 +363,6 @@ export default (props: Props) => {
           if (data?.uuid) {
             form.setFieldsValue({
               model: data.model,
-              name: data.name,
               type: data.type,
               targetlink: data.targetlink,
               hasotaconfig: data.hasotaconfig,
@@ -417,7 +420,6 @@ export default (props: Props) => {
         />
       )}
       <ProFormText name="model" label="型号" rules={[{ required: true, message: '请输入' }]} />
-      <ProFormText name="name" label="名称" rules={[{ required: true, message: '请输入' }]} />
       <ProFormSelect
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="type"

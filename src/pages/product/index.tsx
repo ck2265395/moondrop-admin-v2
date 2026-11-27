@@ -51,7 +51,9 @@ const Relation = ({
       productAll
         ?.filter((item) => item.uuid !== data.uuid)
         .map((item) => ({
-          label: `${item.model}${item.name ? `（${item.name}）` : ''}`,
+          label: `${item.model}${
+            item.name && item.name !== item.model ? `（${item.name}）` : ''
+          }`,
           value: item.uuid,
         })),
     [productAll, data.uuid],
@@ -281,6 +283,8 @@ export default () => {
           defaultValue: {
             createTime: { show: false },
             updateTime: { show: false },
+            // 名称历史遗留字段，默认不展示，可在列设置中勾选
+            name: { show: false },
           },
         }}
         columns={[
