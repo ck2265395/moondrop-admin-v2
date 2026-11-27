@@ -23,6 +23,9 @@ export interface GetOtaConfigAllRes {
   separatedFiles?: {
     sku: number;
     name: string;
+    nameEnUS?: string;
+    nameJaJP?: string;
+    nameKoKR?: string;
     promptToneIndex: number;
     file: string;
   }[];
@@ -64,6 +67,9 @@ export interface PostOtaConfigReq {
   separatedFiles?: {
     sku: number;
     name: string;
+    nameEnUS?: string;
+    nameJaJP?: string;
+    nameKoKR?: string;
     promptToneIndex: number;
     file: string;
   }[];

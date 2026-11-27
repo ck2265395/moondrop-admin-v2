@@ -23,6 +23,9 @@ import { useCallback, useEffect, useMemo } from 'react';
 
 interface FormFirmwareFile {
   name: string;
+  nameEnUS?: string;
+  nameJaJP?: string;
+  nameKoKR?: string;
   promptToneIndex: number;
   file: string[];
 }
@@ -187,6 +190,9 @@ export default (props: Props) => {
                   }
                   groups.get(item.sku)!.files.push({
                     name: item.name ?? '',
+                    nameEnUS: item.nameEnUS ?? '',
+                    nameJaJP: item.nameJaJP ?? '',
+                    nameKoKR: item.nameKoKR ?? '',
                     promptToneIndex: item.promptToneIndex,
                     file: item.file?.trim() ? [item.file] : [],
                   });
@@ -247,6 +253,9 @@ export default (props: Props) => {
                     group.files?.map((file) => ({
                       sku: Number(group.sku),
                       name: file.name,
+                      nameEnUS: file.nameEnUS,
+                      nameJaJP: file.nameJaJP,
+                      nameKoKR: file.nameKoKR,
                       promptToneIndex: Number(file.promptToneIndex),
                       file: file.file?.[0],
                     })) ?? [],
@@ -426,6 +435,21 @@ export default (props: Props) => {
                                               label="名称"
                                               fieldProps={{ maxLength: 50 }}
                                               rules={[{ required: true, message: '请输入' }]}
+                                            />
+                                            <ProFormText
+                                              name={[fileField.name, 'nameEnUS']}
+                                              label="名称（英文）"
+                                              fieldProps={{ maxLength: 50 }}
+                                            />
+                                            <ProFormText
+                                              name={[fileField.name, 'nameJaJP']}
+                                              label="名称（日文）"
+                                              fieldProps={{ maxLength: 50 }}
+                                            />
+                                            <ProFormText
+                                              name={[fileField.name, 'nameKoKR']}
+                                              label="名称（韩文）"
+                                              fieldProps={{ maxLength: 50 }}
                                             />
                                             <Form.Item
                                               name={[fileField.name, 'file']}
