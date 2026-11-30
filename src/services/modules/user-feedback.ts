@@ -2,6 +2,14 @@ import type { PageFilter } from '@/interfaces/PageFilter';
 import type { PageResult } from '@/interfaces/PageResult';
 import request from '../request';
 
+export interface FeedbackLogItem {
+  uuid: string;
+  fileKey: string;
+  fileName: string;
+  fileSize: number;
+  createTime: number;
+}
+
 export interface GetFeedbackRes {
   uuid: string;
   content: string;
@@ -28,6 +36,7 @@ export interface GetFeedbackRes {
   snRight?: string;
   problemType?: string;
   file?: string;
+  logs?: FeedbackLogItem[];
   reply?: string;
   replyTime?: number;
 }
@@ -146,6 +155,26 @@ export interface GetFeedbackReq extends PageFilter {
 export const getFeedbackAll = (params?: GetFeedbackReq): Promise<PageResult<GetFeedbackRes>> => {
   return request({
     url: '/api/v1/admin/user-feedbacks/all',
+    params,
+  });
+};
+
+export interface FeedbackLogAdminItem {
+  uuid: string;
+  feedbackUuid: string;
+  feedbackContent: string;
+  userUuid: string;
+  fileKey: string;
+  fileName: string;
+  fileSize: number;
+  createTime: number;
+}
+
+export const getFeedbackLogs = (
+  params?: PageFilter,
+): Promise<PageResult<FeedbackLogAdminItem>> => {
+  return request({
+    url: '/api/v1/admin/user-feedbacks/logs',
     params,
   });
 };

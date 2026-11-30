@@ -1,4 +1,5 @@
 import { ProTable } from '@ant-design/pro-components';
+import { DownloadOutlined } from '@ant-design/icons';
 import { useRequest } from 'ahooks';
 import {
   Button,
@@ -23,7 +24,7 @@ import {
   ProblemTypeLabel,
   ProblemTypes,
 } from '@/services/modules/user-feedback';
-import { completeImgUrl } from '@/utils/utils';
+import { completeImgUrl, downloadFile } from '@/utils/utils';
 import { usePageContext } from '../context/PageContext';
 
 const DEFAULT_REPLY = '已收到，后续固件会更新修复该问题。谢谢您的反馈，祝您生活愉快。';
@@ -35,6 +36,13 @@ const QUICK_REPLIES: { text: string; color: string }[] = [
     color: '#1677ff',
   },
 ];
+
+const formatFileSize = (size?: number) => {
+  if (!size) return '未知大小';
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / 1024 / 1024).toFixed(1)} MB`;
+};
 
 export default function UserFeedbackTable() {
   const { md } = Grid.useBreakpoint();
@@ -134,6 +142,12 @@ export default function UserFeedbackTable() {
         // 导致表格底部一直有横向滚动条。桌面端改为 x:true（auto 布局按容器收缩、长文本换行），
         // 仅在内容确实放不下时才横向滚动；移动端保持 max-content 横向滚动。
         scroll={md ? { x: true } : { x: 'max-content' }}
+        columnsState={{
+          defaultValue: {
+            logs: { show: false },
+            replyStatus: { show: false },
+          },
+        }}
         columns={[
           {
             align: 'center',
@@ -152,8 +166,7 @@ export default function UserFeedbackTable() {
             align: 'left',
             title: '产品型号',
             width: md ? 200 : 160,
-            render: (_, record) =>
-              record.product ? `${record.product.model} ${record.product.name ?? ''}` : '--',
+            render: (_, record) => record.product?.model ?? '--',
           },
           {
             align: 'left',
@@ -288,6 +301,32 @@ export default function UserFeedbackTable() {
                     <Image key={idx} src={src} width={60} style={{ marginRight: 4 }} />
                   ))}
                 </Image.PreviewGroup>
+              );
+            },
+          },
+          {
+            align: 'center',
+            title: '日志',
+            dataIndex: 'logs',
+            width: 140,
+            render: (_, record) => {
+              const logs = record.logs ?? [];
+              if (!logs.length) return '--';
+              return (
+                <Space direction="vertical" size={0}>
+                  {logs.map((log, index) => (
+                    <Button
+                      key={log.uuid}
+                      type="link"
+                      size="small"
+                      icon={<DownloadOutlined />}
+                      onClick={() => downloadFile(completeImgUrl(log.fileKey), log.fileName)}
+                    >
+                      {logs.length > 1 ? `日志${index + 1}` : '下载日志'} (
+                      {formatFileSize(log.fileSize)})
+                    </Button>
+                  ))}
+                </Space>
               );
             },
           },
