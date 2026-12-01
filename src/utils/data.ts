@@ -5,9 +5,13 @@ export const NULL_UUID = '00000000-0000-0000-0000-000000000000';
 // 除中/英/日/韩外，支持的其他语言映射（与后端 SUPPORTED_LANGUAGES 保持一致）
 export const manualLanguages = [
   { key: 'zh-TW', value: '繁体中文' },
+  { key: 'bo-CN', value: '藏语' },
+  { key: 'ug-CN', value: '维吾尔语' },
   { key: 'pt-PT', value: '葡萄牙语' },
+  { key: 'pt-BR', value: '葡萄牙语（巴西）' },
   { key: 'tr-TR', value: '土耳其语' },
   { key: 'es-ES', value: '西班牙语' },
+  { key: 'es-419', value: '西班牙语（拉丁美洲）' },
   { key: 'de-DE', value: '德语' },
   { key: 'fr-FR', value: '法语' },
   { key: 'it-IT', value: '意大利语' },
@@ -29,6 +33,7 @@ export const manualLanguages = [
   { key: 'el-GR', value: '希腊语' },
   { key: 'he-IL', value: '希伯来语' },
   { key: 'hi-IN', value: '印地语' },
+  { key: 'ta-IN', value: '泰米尔语' },
   { key: 'ms-MY', value: '马来语' },
   { key: 'bn-BD', value: '孟加拉语' },
   { key: 'fa-IR', value: '波斯语' },
