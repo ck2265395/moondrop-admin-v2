@@ -346,6 +346,11 @@ export default function BasicLayout() {
 
   const headerBgUrl = publicConfig?.['skin.header_bg_image'];
   const siderBgUrl = publicConfig?.['skin.sider_bg_image'];
+  const footerCompany = publicConfig?.['footer.company'] || '成都水月雨科技有限公司';
+  const footerIcp = (publicConfig?.['site.icp'] || '蜀ICP备18003246号').replace(
+    /^备案号[：:]\s*/,
+    '',
+  );
   // 从当前主题预设派生 Header 背景色，换预设时自动跟着变
   const { headerBgColor } = useTheme();
   const headerStyle: React.CSSProperties = {
@@ -593,37 +598,22 @@ export default function BasicLayout() {
             <Outlet />
           </div>
           {/* Footer 版权区 */}
-          {(() => {
-            const company = publicConfig?.['footer.company'] || '';
-            const copyrightTpl =
-              publicConfig?.['footer.copyright'] || '© {year} {company}. All rights reserved.';
-            const copyrightText = copyrightTpl
-              .replace(/\{year\}/g, String(new Date().getFullYear()))
-              .replace(/\{company\}/g, company);
-            const icp = publicConfig?.['site.icp'] || '';
-            const customerService = publicConfig?.['footer.customer_service'] || '';
-            const lines = [copyrightText, icp, customerService].filter(Boolean);
-            if (!lines.length) return null;
-            return (
-              <div
-                style={{
-                  flexShrink: 0,
-                  textAlign: 'center',
-                  padding: '12px 24px',
-                  fontSize: 12,
-                  color: mode === 'dark' ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.4)',
-                  borderTop:
-                    mode === 'dark'
-                      ? '1px solid rgba(255,255,255,0.06)'
-                      : '1px solid rgba(0,0,0,0.06)',
-                  background:
-                    mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
-                }}
-              >
-                {lines.join(' · ')}
-              </div>
-            );
-          })()}
+          <div
+            style={{
+              flexShrink: 0,
+              textAlign: 'center',
+              padding: '12px 24px',
+              fontSize: 12,
+              color: mode === 'dark' ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.4)',
+              borderTop:
+                mode === 'dark'
+                  ? '1px solid rgba(255,255,255,0.06)'
+                  : '1px solid rgba(0,0,0,0.06)',
+              background: mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+            }}
+          >
+            MOONDROP 版权所有 © {footerCompany} ，保留一切权利。{footerIcp}
+          </div>
         </Layout.Content>
       </Layout>
     </Layout>

@@ -237,6 +237,11 @@ export default function LoginPage() {
   const { data: publicConfig } = useRequest(getPublicConfig, {
     onError: () => {},
   })
+  const footerCompany = publicConfig?.['footer.company'] || '成都水月雨科技有限公司'
+  const footerIcp = (publicConfig?.['site.icp'] || '蜀ICP备18003246号').replace(
+    /^备案号[：:]\s*/,
+    '',
+  )
   const [captcha, setCaptcha] = useState<{ captchaId: string; svg: string }>({
     captchaId: '',
     svg: '',
@@ -531,7 +536,7 @@ export default function LoginPage() {
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          padding: '24px',
+          padding: '24px 24px 56px',
           boxSizing: 'border-box',
           background: 'linear-gradient(135deg, #f7f8fa 0%, #eef0f4 100%)',
           fontFamily:
@@ -904,6 +909,20 @@ export default function LoginPage() {
             ]}
           />
           </div>
+        </div>
+        <div
+          style={{
+            position: 'absolute',
+            right: 0,
+            bottom: 16,
+            left: 0,
+            zIndex: 2,
+            textAlign: 'center',
+            fontSize: 12,
+            color: '#8c8c8c',
+          }}
+        >
+          MOONDROP 版权所有 © {footerCompany} ，保留一切权利。{footerIcp}
         </div>
       </div>
     </>
