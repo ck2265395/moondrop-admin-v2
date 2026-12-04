@@ -19,6 +19,7 @@ export default {
   'menu.responseLib': 'Response Library',
   'menu.whiteNoiseAudio': 'White Noise Audio',
   'menu.virtualSoundCard': 'Virtual Sound Card',
+  'menu.pchubFunctionModule': 'PCHUB Function Module',
   'menu.huihifi': 'HuiHiFi',
   'menu.content': 'Content',
   'menu.protocol': 'Protocols',

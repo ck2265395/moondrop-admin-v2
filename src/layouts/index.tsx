@@ -100,6 +100,7 @@ const menuIconMap: Record<string, ReactNode> = {
   '/peq-config-comment': <CommentOutlined />,
   '/microphone-adjust': <AudioOutlined />,
   '/virtual-sound-card': <PlaySquareOutlined />,
+  '/pchub-function-module': <AppstoreAddOutlined />,
   '/ref-response': <SlidersOutlined />,
   '/freq-response': <LineChartOutlined />,
   '/response-lib': <DatabaseOutlined />,
@@ -224,6 +225,10 @@ export default function BasicLayout() {
           { path: '/response-lib', name: intl.formatMessage({ id: 'menu.responseLib' }) },
           { path: '/white-noise-audio', name: intl.formatMessage({ id: 'menu.whiteNoiseAudio' }) },
           { path: '/virtual-sound-card', name: intl.formatMessage({ id: 'menu.virtualSoundCard' }) },
+          {
+            path: '/pchub-function-module',
+            name: intl.formatMessage({ id: 'menu.pchubFunctionModule' }),
+          },
           { path: '/huihifi', name: intl.formatMessage({ id: 'menu.huihifi' }) },
         ],
       },
