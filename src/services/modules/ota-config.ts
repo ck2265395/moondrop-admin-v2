@@ -1,6 +1,6 @@
-import type { PageResult } from '@/interfaces/PageResult';
-import type { OtaConfigType } from '@/utils/data';
-import request from '../request';
+import type { PageResult } from "@/interfaces/PageResult";
+import type { OtaConfigType } from "@/utils/data";
+import request from "../request";
 
 export interface GetOtaConfigAllReq {
   uuid?: string;
@@ -37,12 +37,18 @@ export interface GetOtaConfigAllRes {
   desc_jaJP: string;
   desc_koKR: string;
   appResourceUuids: string[];
+  pchubFunctionConfigs?: {
+    moduleUuid: string;
+    appResourceUuids: string[];
+  }[];
   createTime: number;
   updateTime: number;
 }
-export const getOtaConfigAll = (params: GetOtaConfigAllReq): Promise<GetOtaConfigAllRes[]> => {
+export const getOtaConfigAll = (
+  params: GetOtaConfigAllReq,
+): Promise<GetOtaConfigAllRes[]> => {
   return request({
-    url: '/api/v1/admin/ota-configs/all',
+    url: "/api/v1/admin/ota-configs/all",
     params,
   });
 };
@@ -52,7 +58,7 @@ export const getOtaConfigPage = (
   params?: GetOtaConfigAllReq & { pageIndex?: number; pageSize?: number },
 ): Promise<PageResult<GetOtaConfigAllRes>> => {
   return request({
-    url: '/api/v1/admin/ota-configs',
+    url: "/api/v1/admin/ota-configs",
     params,
   });
 };
@@ -80,27 +86,38 @@ export interface PostOtaConfigReq {
   desc_jaJP: string;
   desc_koKR: string;
   appResourceUuids: string[];
+  pchubFunctionConfigs?: {
+    moduleUuid: string;
+    appResourceUuids: string[];
+  }[];
 }
-export const postOtaConfig = (opt: PostOtaConfigReq): Promise<{ uuid: string }> => {
+export const postOtaConfig = (
+  opt: PostOtaConfigReq,
+): Promise<{ uuid: string }> => {
   return request({
-    url: '/api/v1/admin/ota-configs',
-    method: 'POST',
+    url: "/api/v1/admin/ota-configs",
+    method: "POST",
     data: opt,
   });
 };
 
-export const duplicateOtaConfig = (uuid: string): Promise<{ uuid: string; count: number }> => {
+export const duplicateOtaConfig = (
+  uuid: string,
+): Promise<{ uuid: string; count: number }> => {
   return request({
     url: `/api/v1/admin/ota-configs/${uuid}/duplicate`,
-    method: 'POST',
+    method: "POST",
   });
 };
 
 export type PatchOtaConfigReq = Partial<PostOtaConfigReq>;
-export const patchOtaConfig = (opt: PatchOtaConfigReq, uuid: string): Promise<void> => {
+export const patchOtaConfig = (
+  opt: PatchOtaConfigReq,
+  uuid: string,
+): Promise<void> => {
   return request({
     url: `/api/v1/admin/ota-configs/${uuid}`,
-    method: 'PATCH',
+    method: "PATCH",
     data: opt,
   });
 };
@@ -108,6 +125,6 @@ export const patchOtaConfig = (opt: PatchOtaConfigReq, uuid: string): Promise<vo
 export const deleteOtaConfig = (uuid: string): Promise<void> => {
   return request({
     url: `/api/v1/admin/ota-configs/${uuid}`,
-    method: 'DELETE',
+    method: "DELETE",
   });
 };
