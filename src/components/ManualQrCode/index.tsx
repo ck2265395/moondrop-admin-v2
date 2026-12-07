@@ -1,6 +1,6 @@
 import { postManualShortLink } from '@/services/modules/short-link';
 import { manualLanguages } from '@/utils/data';
-import { Button, Checkbox, Drawer, Form, message, Select, Space, Typography } from 'antd';
+import { Button, Checkbox, Drawer, Form, message, Select, Space, Tag } from 'antd';
 import JSZip from 'jszip';
 import QRCode from 'qrcode';
 import { useMemo, useState } from 'react';
@@ -32,6 +32,9 @@ const LANG_ORDER = [
   'ko-KR',
   ...manualLanguages.map((item) => item.key),
 ];
+
+/** 默认勾选：中、英、日、韩 */
+const DEFAULT_LANGS = ['zh-CN', 'en-US', 'ja-JP', 'ko-KR'];
 
 const safeFileName = (value: string) => value.replace(/[\\/:*?"<>|]/g, '_');
 
@@ -319,18 +322,20 @@ const ManualQrCode = ({ uuid, model, manualI18n }: Props) => {
   const [shape, setShape] = useState<QrShape>('square');
   const [generating, setGenerating] = useState(false);
 
-  const availableLangs = useMemo(() => {
-    const keys = Object.keys(manualI18n ?? {}).filter((key) => !!manualI18n?.[key]);
-    return [...new Set([...LANG_ORDER, ...keys])].filter((key) => keys.includes(key));
-  }, [manualI18n]);
+  // 说明书可后补：语言列表固定展示全部，未上传说明书的语言同样可以生成二维码
+  const allLangs = useMemo(() => [...new Set(LANG_ORDER)], []);
+  const uploadedLangs = useMemo(
+    () => new Set(Object.keys(manualI18n ?? {}).filter((key) => !!manualI18n?.[key])),
+    [manualI18n],
+  );
 
   const langLabel = (lang: string) =>
     FIXED_LANG_LABELS[lang] || manualLanguages.find((item) => item.key === lang)?.value || lang;
 
-  const allChecked = availableLangs.length > 0 && langs.length === availableLangs.length;
+  const allChecked = langs.length > 0 && langs.length === allLangs.length;
 
   const openDrawer = () => {
-    setLangs([]);
+    setLangs(DEFAULT_LANGS.filter((lang) => allLangs.includes(lang)));
     setShape('square');
     setOpen(true);
   };
@@ -343,16 +348,14 @@ const ManualQrCode = ({ uuid, model, manualI18n }: Props) => {
     setGenerating(true);
     try {
       const results = await Promise.all(
-        langs
-          .filter((lang) => !!manualI18n?.[lang])
-          .map((lang) =>
-            postManualShortLink({
-              productUuid: uuid,
-              lang,
-              targetUrl: `${ENV.manualRedirectBase}/${uuid}/${encodeURIComponent(lang)}`,
-              title: `${model}-${langLabel(lang)}`,
-            }).then((res) => ({ lang, shortUrl: res.shortUrl })),
-          ),
+        langs.map((lang) =>
+          postManualShortLink({
+            productUuid: uuid,
+            lang,
+            targetUrl: `${ENV.manualRedirectBase}/${uuid}/${encodeURIComponent(lang)}`,
+            title: `${model}-${langLabel(lang)}`,
+          }).then((res) => ({ lang, shortUrl: res.shortUrl })),
+        ),
       );
       const zip = new JSZip();
       results.forEach(({ lang, shortUrl }) => {
@@ -374,9 +377,7 @@ const ManualQrCode = ({ uuid, model, manualI18n }: Props) => {
 
   return (
     <>
-      <Button disabled={!availableLangs.length} onClick={openDrawer}>
-        导出说明书二维码
-      </Button>
+      <Button onClick={openDrawer}>导出说明书二维码</Button>
       <Drawer
         open={open}
         width={420}
@@ -402,12 +403,12 @@ const ManualQrCode = ({ uuid, model, manualI18n }: Props) => {
             <Checkbox
               checked={allChecked}
               indeterminate={langs.length > 0 && !allChecked}
-              onChange={(event) => setLangs(event.target.checked ? availableLangs : [])}
+              onChange={(event) => setLangs(event.target.checked ? allLangs : [])}
             >
               全选
             </Checkbox>
             <Space direction="vertical" style={{ display: 'flex', marginTop: 8 }}>
-              {availableLangs.map((lang) => (
+              {allLangs.map((lang) => (
                 <Checkbox
                   key={lang}
                   checked={langs.includes(lang)}
@@ -420,12 +421,15 @@ const ManualQrCode = ({ uuid, model, manualI18n }: Props) => {
                   }
                 >
                   {langLabel(lang)}
+                  <Tag
+                    color={uploadedLangs.has(lang) ? 'green' : 'default'}
+                    style={{ marginLeft: 8 }}
+                  >
+                    {uploadedLangs.has(lang) ? '已上传' : '未上传'}
+                  </Tag>
                 </Checkbox>
               ))}
             </Space>
-            {!availableLangs.length && (
-              <Typography.Text type="secondary">该产品暂未上传说明书</Typography.Text>
-            )}
           </Form.Item>
           <Form.Item label="二维码形状" required>
             <Select value={shape} options={SHAPE_OPTIONS} onChange={(value) => setShape(value)} />
