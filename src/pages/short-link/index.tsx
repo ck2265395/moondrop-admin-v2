@@ -89,7 +89,8 @@ const EditShortLink = ({ data, reload }: { data?: ShortLinkItem; reload?: () => 
           title: values.title?.trim(),
           bizType: values.bizType,
           status: values.status,
-          expireTime: values.expireTime ? values.expireTime.valueOf() : 0,
+          // ProForm 默认把日期格式化为字符串，统一转回毫秒时间戳
+          expireTime: values.expireTime ? dayjs(values.expireTime).valueOf() : 0,
           remark: values.remark?.trim(),
         };
         const request = data ? patchRun(payload, data.uuid) : postRun(payload);

@@ -781,6 +781,7 @@ const ACTION_ENUM = {
   create: { text: "新增" },
   update: { text: "修改" },
   delete: { text: "删除" },
+  destroy: { text: "删除" },
   audit: { text: "审核" },
   backfill: { text: "回填" },
   "sync-push": { text: "推送同步" },
@@ -826,6 +827,7 @@ const MODULE_ENUM: Record<string, string> = {
   "peq-config-comment": "PEQ评论",
   "headphone-model": "耳机型号",
   "global-config": "全局配置",
+  "short-link": "短链管理",
 };
 
 const moduleText = (module: string): string => MODULE_ENUM[module] || module;
@@ -834,6 +836,7 @@ const ACTION_COLOR: Record<string, string> = {
   create: "green",
   update: "blue",
   delete: "red",
+  destroy: "red",
   audit: "gold",
   "sync-push": "purple",
 };
