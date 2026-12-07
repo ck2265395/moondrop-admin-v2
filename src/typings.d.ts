@@ -10,4 +10,5 @@ declare const ENV: {
   casdoorEndpoint: string;
   casdoorClientId: string;
   v1BaseUrl: string;
+  manualRedirectBase: string;
 };

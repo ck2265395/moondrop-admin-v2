@@ -36,6 +36,7 @@ export default defineConfig({
     { path: '/white-noise-audio', name: 'menu.whiteNoiseAudio', component: './white-noise-audio' },
     { path: '/virtual-sound-card', name: 'menu.virtualSoundCard', component: './virtual-sound-card' },
     { path: '/pchub-function-module', name: 'menu.pchubFunctionModule', component: './pchub-function-module' },
+    { path: '/short-link', name: 'menu.shortLink', component: './short-link' },
     { path: '/huihifi', name: 'menu.huihifi', component: './huihifi' },
     { path: '/content', redirect: '/announcement' },
     { path: '/announcement', name: 'menu.announcement', component: './announcement' },
@@ -80,5 +81,7 @@ export default defineConfig({
     'ENV.casdoorClientId': 'd374c2c5c4e4e419a0ed',
     // 本地 v1 独立 dev server 端口；线上同域根路径时用 /（见 .umirc.prod*.ts）
     'ENV.v1BaseUrl': 'http://localhost:11000',
+    // 说明书动态跳转地址前缀，二维码 targetUrl 由它拼出
+    'ENV.manualRedirectBase': 'https://cdn-service-dev.moondroplab.tech/m',
   },
 });

@@ -34,5 +34,6 @@ export default defineConfig({
     'ENV.casdoorEndpoint': 'https://auth.mdrop.co',
     'ENV.casdoorClientId': 'd374c2c5c4e4e419a0ed',
     'ENV.v1BaseUrl': '/',
+    'ENV.manualRedirectBase': 'https://cdn-service-dev.moondroplab.tech/m',
   },
 })

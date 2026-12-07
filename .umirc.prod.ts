@@ -35,5 +35,6 @@ export default defineConfig({
     'ENV.casdoorClientId': 'd374c2c5c4e4e419a0ed',
     // 线上同域，v1 在根路径
     'ENV.v1BaseUrl': '/',
+    'ENV.manualRedirectBase': 'https://cdn-service.moondroplab.tech/m',
   },
 })

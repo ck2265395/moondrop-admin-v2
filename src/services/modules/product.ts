@@ -39,6 +39,8 @@ export interface GetProductListRes {
   manual_enUS: string;
   manual_jaJP: string;
   manual_koKR: string;
+  /** 后端按语种合并后的说明书映射（含旧独立列与 manualI18n 扩展语种） */
+  manualI18n?: Record<string, string>;
   appResourceRootUuid: string;
   appResourceRoot: {
     name: string;

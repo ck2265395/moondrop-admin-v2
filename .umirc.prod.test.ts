@@ -9,5 +9,6 @@ export default defineConfig({
     'ENV.title': 'MOONDROP Test',
     'ENV.env': 'test',
     'ENV.v1BaseUrl': '/',
+    'ENV.manualRedirectBase': 'https://cdn-service-dev.moondroplab.tech/m',
   },
 })

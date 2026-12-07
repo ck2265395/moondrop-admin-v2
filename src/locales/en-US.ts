@@ -20,6 +20,7 @@ export default {
   'menu.whiteNoiseAudio': 'White Noise Audio',
   'menu.virtualSoundCard': 'Virtual Sound Card',
   'menu.pchubFunctionModule': 'PCHUB Function Module',
+  'menu.shortLink': 'Short Links',
   'menu.huihifi': 'HuiHiFi',
   'menu.content': 'Content',
   'menu.protocol': 'Protocols',

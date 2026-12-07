@@ -1,4 +1,5 @@
 import UuidCell from '@/components/UuidCell';
+import ManualQrCode from '@/components/ManualQrCode';
 import { getAppResourceAllRoot } from '@/services/modules/app-resource';
 import type { GetProductListReq, GetProductListRes } from '@/services/modules/product';
 import { deleteProduct, getProductAll, getProductPage } from '@/services/modules/product';
@@ -469,6 +470,11 @@ export default () => {
                     type="ota"
                     reload={actionRef.current?.reload}
                     trigger={<Button>OTA关联</Button>}
+                  />
+                  <ManualQrCode
+                    uuid={record.uuid}
+                    model={record.model}
+                    manualI18n={record.manualI18n}
                   />
                   <Popconfirm
                     title="确定删除该产品吗？"
