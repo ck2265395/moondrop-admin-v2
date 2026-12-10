@@ -13,12 +13,14 @@ import {
   Select,
   Space,
   Tag,
+  Typography,
 } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 
 import type { GetFeedbackRes } from '@/services/modules/user-feedback';
 import {
   getFeedbackAll,
+  getFeedbackLogDownloadUrl,
   patchFeedbackProblemType,
   patchFeedbackReply,
   ProblemTypeLabel,
@@ -314,18 +316,31 @@ export default function UserFeedbackTable() {
               if (!logs.length) return '--';
               return (
                 <Space direction="vertical" size={0}>
-                  {logs.map((log, index) => (
-                    <Button
-                      key={log.uuid}
-                      type="link"
-                      size="small"
-                      icon={<DownloadOutlined />}
-                      onClick={() => downloadFile(completeImgUrl(log.fileKey), log.fileName)}
-                    >
-                      {logs.length > 1 ? `日志${index + 1}` : '下载日志'} (
-                      {formatFileSize(log.fileSize)})
-                    </Button>
-                  ))}
+                  {logs.map((log, index) =>
+                    log.fileExpired ? (
+                      <Typography.Text key={log.uuid} type="secondary">
+                        {logs.length > 1 ? `日志${index + 1}` : '日志'}已清理
+                      </Typography.Text>
+                    ) : (
+                      <Button
+                        key={log.uuid}
+                        type="link"
+                        size="small"
+                        icon={<DownloadOutlined />}
+                        onClick={async () => {
+                          try {
+                            const { url } = await getFeedbackLogDownloadUrl(log.uuid);
+                            downloadFile(url, log.fileName);
+                          } catch {
+                            // 错误提示由 request 拦截器统一弹出
+                          }
+                        }}
+                      >
+                        {logs.length > 1 ? `日志${index + 1}` : '下载日志'} (
+                        {formatFileSize(log.fileSize)})
+                      </Button>
+                    ),
+                  )}
                 </Space>
               );
             },

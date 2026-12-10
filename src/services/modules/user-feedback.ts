@@ -8,6 +8,8 @@ export interface FeedbackLogItem {
   fileName: string;
   fileSize: number;
   createTime: number;
+  /** 已超过私有空间保留期，文件被七牛清理 */
+  fileExpired?: boolean;
 }
 
 export interface GetFeedbackRes {
@@ -168,6 +170,8 @@ export interface FeedbackLogAdminItem {
   fileName: string;
   fileSize: number;
   createTime: number;
+  /** 已超过私有空间保留期，文件被七牛清理 */
+  fileExpired: boolean;
 }
 
 export const getFeedbackLogs = (
@@ -176,6 +180,13 @@ export const getFeedbackLogs = (
   return request({
     url: '/api/v1/admin/user-feedbacks/logs',
     params,
+  });
+};
+
+/** 获取日志下载地址：后端签发私有空间签名 URL（10 分钟有效） */
+export const getFeedbackLogDownloadUrl = (uuid: string): Promise<{ url: string }> => {
+  return request({
+    url: `/api/v1/admin/user-feedbacks/logs/${uuid}/download`,
   });
 };
 

@@ -1,12 +1,12 @@
 import { DownloadOutlined } from '@ant-design/icons';
 import type { ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
-import { Button } from 'antd';
+import { Button, Typography } from 'antd';
 
 import type { FeedbackLogAdminItem } from '@/services/modules/user-feedback';
-import { getFeedbackLogs } from '@/services/modules/user-feedback';
+import { getFeedbackLogDownloadUrl, getFeedbackLogs } from '@/services/modules/user-feedback';
 import { pageToTable, tablePagination } from '@/utils/table';
-import { completeImgUrl, downloadFile } from '@/utils/utils';
+import { downloadFile } from '@/utils/utils';
 
 const formatFileSize = (size?: number) => {
   if (!size) return '未知大小';
@@ -57,16 +57,26 @@ const columns: ProColumns<FeedbackLogAdminItem>[] = [
     valueType: 'option',
     width: 100,
     align: 'center',
-    render: (_, record) => (
-      <Button
-        type="link"
-        size="small"
-        icon={<DownloadOutlined />}
-        onClick={() => downloadFile(completeImgUrl(record.fileKey), record.fileName)}
-      >
-        下载
-      </Button>
-    ),
+    render: (_, record) =>
+      record.fileExpired ? (
+        <Typography.Text type="secondary">已清理</Typography.Text>
+      ) : (
+        <Button
+          type="link"
+          size="small"
+          icon={<DownloadOutlined />}
+          onClick={async () => {
+            try {
+              const { url } = await getFeedbackLogDownloadUrl(record.uuid);
+              downloadFile(url, record.fileName);
+            } catch {
+              // 错误提示由 request 拦截器统一弹出
+            }
+          }}
+        >
+          下载
+        </Button>
+      ),
   },
 ];
 
