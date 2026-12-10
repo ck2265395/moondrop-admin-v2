@@ -11,6 +11,8 @@ import { getOtaConfigAll } from '@/services/modules/ota-config';
 import { getPchubFunctionModuleIndex } from '@/services/modules/pchub-function-module';
 import { patchProductChip } from '@/services/modules/product';
 import type { GetProductListRes } from '@/services/modules/product';
+import { NULL_UUID } from '@/utils/data';
+import { sortFlatChildrenByName } from '@/utils/utils';
 
 interface ChipMigrateProps {
   product?: GetProductListRes;
@@ -28,9 +30,10 @@ interface TreeItem {
 }
 
 const buildTreeItems = (list: GetAppResourceRes[], chipUuid: string): TreeItem[] =>
-  // 排除芯片根节点：rc-tree-select 的 treeDataSimpleMode 只认 pId === rootPId 的节点为根，
+  // 与 OTA 配置页保持一致：以 NULL_UUID 为根，根节点保持原序、其余同级按名称升序
+  // 再排除芯片根节点：rc-tree-select 的 treeDataSimpleMode 只认 pId === rootPId 的节点为根，
   // 根节点自身 pId 为 NULL_UUID 会导致整棵树被丢弃
-  list
+  sortFlatChildrenByName(list, NULL_UUID)
     .filter((item) => item.uuid !== chipUuid)
     .map((item) => ({
       uuid: item.uuid,
