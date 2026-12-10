@@ -175,3 +175,27 @@ export const migrateProductSku = (): Promise<MigrateSkuRes> => {
     method: 'POST',
   });
 };
+
+export interface PatchProductChipPchubReq {
+  moduleUuid: string;
+  appResourceUuids: string[];
+}
+
+export interface PatchProductChipConfigReq {
+  uuid: string;
+  appResourceUuids: string[];
+  pchubFunctionConfigs?: PatchProductChipPchubReq[];
+}
+
+export interface PatchProductChipReq {
+  appResourceRootUuid: string;
+  configs: PatchProductChipConfigReq[];
+}
+
+export const patchProductChip = (uuid: string, opt: PatchProductChipReq): Promise<void> => {
+  return request({
+    url: `/api/v1/admin/products/${uuid}/chip`,
+    method: 'PATCH',
+    data: opt,
+  });
+};

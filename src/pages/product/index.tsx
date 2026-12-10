@@ -29,6 +29,7 @@ import { Button, Form, Grid, message, Popconfirm, Space, Tag, Tooltip } from 'an
 import type { ReactElement } from 'react';
 import { useMemo, useRef, useState } from 'react';
 import Add from './component/Add';
+import ChipMigrate from './component/ChipMigrate';
 import Sync from './component/Sync';
 
 const Relation = ({
@@ -140,6 +141,8 @@ export default () => {
   const [syncMode, setSyncMode] = useState(false);
   const [selectedUuids, setSelectedUuids] = useState<string[]>([]);
   const [syncUuids, setSyncUuids] = useState<string[]>();
+  // 隐蔽入口：双击「芯片」列单元格打开修改芯片弹窗
+  const [chipMigrateProduct, setChipMigrateProduct] = useState<GetProductListRes>();
 
   // 推送能力状态：开启才显示推送入口；name 用于文案
   const { data: syncStatus } = useRequest(getProductSyncStatus);
@@ -408,6 +411,9 @@ export default () => {
             title: '芯片',
             search: false,
             dataIndex: ['appResourceRoot', 'name'],
+            onCell: (record) => ({
+              onDoubleClick: () => setChipMigrateProduct(record),
+            }),
           },
           {
             align: 'center',
@@ -495,6 +501,11 @@ export default () => {
             },
           },
         ]}
+      />
+      <ChipMigrate
+        product={chipMigrateProduct}
+        onClose={() => setChipMigrateProduct(undefined)}
+        onSuccess={() => actionRef.current?.reload()}
       />
       <Sync
         uuids={syncUuids}
