@@ -115,7 +115,7 @@ export default () => {
     apiRed && apiRed.total > 0 ? Math.round((apiRed.totalErrors / apiRed.total) * 100) : 0;
 
   return (
-    <PageContainer title="系统信息">
+    <PageContainer title={false}>
       {/* 资源概览 */}
       <Card loading={systemLoading && !systemInfo} style={{ marginBottom: 16 }}>
         {systemInfo && (

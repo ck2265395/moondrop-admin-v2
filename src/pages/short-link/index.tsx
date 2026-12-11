@@ -188,7 +188,7 @@ export default () => {
   };
 
   return (
-    <PageContainer title="短链管理">
+    <PageContainer title={false}>
       <ProTable<ShortLinkItem, GetShortLinkReq>
         actionRef={actionRef}
         rowKey="uuid"

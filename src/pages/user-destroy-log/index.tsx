@@ -23,7 +23,7 @@ const renderDestroyIp = (ip: string, region: string): string => {
 
 export default () => {
   return (
-    <PageContainer title="用户注销记录">
+    <PageContainer title={false}>
       <ProTable<GetUserDestroyLogRes, GetUserDestroyLogReq>
         rowKey="uuid"
         pagination={{

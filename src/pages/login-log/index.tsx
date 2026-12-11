@@ -10,7 +10,7 @@ const LOGIN_TYPE_ENUM = {
 
 export default () => {
   return (
-    <PageContainer title="登录日志">
+    <PageContainer title={false}>
       <ProTable<GetLoginLogRes, GetLoginLogReq>
         rowKey="uuid"
         pagination={{

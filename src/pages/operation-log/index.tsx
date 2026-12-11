@@ -855,7 +855,7 @@ export default () => {
   );
 
   return (
-    <PageContainer title="操作日志">
+    <PageContainer title={false}>
       <ProTable<GetOperationLogRes, GetOperationLogReq>
         rowKey="uuid"
         pagination={{
