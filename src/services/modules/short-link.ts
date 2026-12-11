@@ -5,6 +5,10 @@ import request from '../request';
 export interface GetShortLinkReq extends PageFilter {
   keyword?: string;
   bizType?: string;
+  /** 关联业务对象类型，如 product=产品 */
+  bizRefType?: string;
+  /** 关联业务对象 uuid，如产品 uuid */
+  bizRefUuid?: string;
   status?: number;
 }
 
@@ -16,6 +20,12 @@ export interface ShortLinkItem {
   title: string;
   bizType: string;
   bizKey: string;
+  /** 关联业务对象类型，通用短链为空 */
+  bizRefType: string;
+  /** 关联业务对象 uuid，通用短链为空 */
+  bizRefUuid: string;
+  /** 关联业务对象展示名（如产品型号），无关联时为空 */
+  refName: string;
   status: number;
   /** 过期时间（毫秒时间戳，0 表示永久） */
   expireTime: number;

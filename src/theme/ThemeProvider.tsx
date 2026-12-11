@@ -39,7 +39,11 @@ export const COLOR_PRESETS = [
   '#52c41a',
 ];
 
-const DEFAULT_BORDER_RADIUS = 6;
+/**
+ * 浅色模式内容区背景：中性灰，不带蓝调。
+ * 原来的 #f0f2f5 偏蓝、和白卡片对比弱，整页容易显得发灰发蒙。
+ */
+export const BODY_BG_LIGHT = '#f2f2f2';
 
 /**
  * 风格预设：每一组是一套主色 + 圆角 + 几个"改变整体氛围"的背景/边框 token。
@@ -65,6 +69,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     colorPrimary: '#1677ff',
     borderRadius: 6,
     headerBgColor: '#001529',
+    colorBgLayout: BODY_BG_LIGHT,
   },
   {
     id: 'pristine',
@@ -105,6 +110,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     colorPrimary: '#1abc9c',
     borderRadius: 2,
     headerBgColor: '#20222A',
+    colorBgLayout: BODY_BG_LIGHT,
   },
 ];
 
@@ -229,19 +235,32 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     // state 里用户最后一次的值永远覆盖预设
     token.colorPrimary = state.colorPrimary;
     token.borderRadius = state.borderRadius;
+    // 浅色下加深正文/次要文字与边框，缓解整页发灰、对比度低的问题
+    if (resolvedMode !== 'dark') {
+      token.colorText = '#1f1f1f';
+      token.colorTextHeading = '#141414';
+      token.colorTextSecondary = 'rgba(0, 0, 0, 0.72)';
+      token.colorTextTertiary = 'rgba(0, 0, 0, 0.55)';
+      token.colorBorder = '#d0d0d0';
+      if (!preset.colorBorderSecondary) token.colorBorderSecondary = '#e6e6e6';
+    }
     return {
       algorithm: [
         resolvedMode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
         ...(state.compact ? [antdTheme.compactAlgorithm] : []),
       ],
       token,
-      components: { Menu: { itemBorderRadius: 0 } },
+      components: {
+        Menu: { itemBorderRadius: 0 },
+        // 按钮圆角比全局圆角小一档，视觉更利落；全局设为 0 时按钮同样保持直角
+        Button: { borderRadius: Math.min(5, state.borderRadius) },
+      },
     };
   }, [resolvedMode, state.compact, state.colorPrimary, state.borderRadius, state.themePresetId]);
 
   // 暗色下给 body 铺底色，避免弹层/路由切换露白
   useEffect(() => {
-    document.body.style.background = resolvedMode === 'dark' ? '#0a0a0a' : '#f0f2f5';
+    document.body.style.background = resolvedMode === 'dark' ? '#0a0a0a' : BODY_BG_LIGHT;
   }, [resolvedMode]);
 
   // 从当前预设派生出 Header 背景色（无背景图时 Layout 用这个）

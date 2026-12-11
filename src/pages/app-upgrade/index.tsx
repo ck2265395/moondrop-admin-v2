@@ -14,7 +14,6 @@ import {
 } from '@/services/modules/app-upgrade';
 import { listToTable, renderFileLink, renderIndex } from '@/utils/table';
 import {
-  DeleteOutlined,
   EditOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -74,7 +73,16 @@ interface UpgradeFormData extends Omit<PostAppUpgradeReq, 'downloadUrl'> {
   downloadUrl: string[];
 }
 
-const EditUpgrade = ({ data, reload }: { data?: GetAppUpgradeAllRes; reload?: () => void }) => {
+const EditUpgrade = ({
+  data,
+  reload,
+  hideIcon,
+}: {
+  data?: GetAppUpgradeAllRes;
+  reload?: () => void;
+  /** 表格行内按钮不显示图标，工具栏新建按钮保留 */
+  hideIcon?: boolean;
+}) => {
   const [form] = Form.useForm<UpgradeFormData>();
   const [uploading, setUploading] = useState(false);
   const [displayFileSize, setDisplayFileSize] = useState<string | number>();
@@ -113,7 +121,10 @@ const EditUpgrade = ({ data, reload }: { data?: GetAppUpgradeAllRes; reload?: ()
       layout="vertical"
       title={data ? '编辑应用更新' : '新建应用更新'}
       trigger={
-        <Button type="primary" icon={data ? <EditOutlined /> : <PlusOutlined />}>
+        <Button
+          type="primary"
+          icon={hideIcon ? undefined : data ? <EditOutlined /> : <PlusOutlined />}
+        >
           {data ? '编辑' : '新建'}
         </Button>
       }
@@ -391,9 +402,9 @@ export default () => {
             width: md ? 150 : 120,
             render: (_, record) => (
               <Space>
-                <EditUpgrade data={record} reload={actionRef.current?.reload} />
+                <EditUpgrade data={record} reload={actionRef.current?.reload} hideIcon />
                 <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                  <Button danger icon={<DeleteOutlined />} loading={deleteLoading[record.uuid]}>
+                  <Button type="primary" danger loading={deleteLoading[record.uuid]}>
                     删除
                   </Button>
                 </Popconfirm>

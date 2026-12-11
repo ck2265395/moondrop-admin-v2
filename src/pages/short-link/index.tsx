@@ -9,7 +9,9 @@ import {
   patchShortLink,
   postShortLink,
 } from '@/services/modules/short-link';
-import { pageToTable, renderIndex, tablePagination } from '@/utils/table';
+import { pageToTable, renderEllipsisLink, renderIndex, tablePagination } from '@/utils/table';
+import { getProductModelName } from '@/utils/utils';
+import { getProductAll } from '@/services/modules/product';
 import {
   DrawerForm,
   PageContainer,
@@ -192,17 +194,29 @@ export default () => {
       <ProTable<ShortLinkItem, GetShortLinkReq>
         actionRef={actionRef}
         rowKey="uuid"
+        columnsState={{
+          defaultValue: {
+            bizType: { show: false },
+            remark: { show: false },
+          },
+        }}
         pagination={tablePagination}
         toolBarRender={() => [<EditShortLink key="add" reload={reloadTable} />]}
-        request={(params) =>
-          getShortLinkAll({
+        request={(params) => {
+          // 搜索列字段名为 key（shortLinkProductSearch），映射回接口参数 bizRefUuid
+          const { shortLinkProductSearch: bizRefUuid } = params as typeof params & {
+            shortLinkProductSearch?: string;
+          };
+          return getShortLinkAll({
             pageIndex: params.current,
             pageSize: params.pageSize,
             keyword: params.keyword,
             bizType: params.bizType,
+            bizRefType: bizRefUuid ? 'product' : undefined,
+            bizRefUuid,
             status: params.status,
-          }).then(pageToTable)
-        }
+          }).then(pageToTable);
+        }}
         scroll={{ x: 'max-content' }}
         columns={[
           {
@@ -250,12 +264,7 @@ export default () => {
             dataIndex: 'targetUrl',
             search: false,
             width: 320,
-            ellipsis: true,
-            render: (_, record) => (
-              <Typography.Link href={record.targetUrl} target="_blank" rel="noreferrer" ellipsis>
-                {record.targetUrl}
-              </Typography.Link>
-            ),
+            render: (_, record) => renderEllipsisLink(record.targetUrl),
           },
           {
             align: 'center',
@@ -263,6 +272,35 @@ export default () => {
             dataIndex: 'bizType',
             width: 110,
             valueEnum: BIZ_TYPE_VALUE_ENUM,
+          },
+          {
+            align: 'center',
+            title: '所属产品',
+            // pro-table 按 key||dataIndex 全局缓存搜索列 request 结果，与其他页面区分 key 防止串缓存
+            key: 'shortLinkProductSearch',
+            dataIndex: 'bizRefUuid',
+            hideInTable: true,
+            fieldProps: {
+              showSearch: true,
+              optionFilterProp: 'label',
+              allowClear: true,
+            },
+            request: async () => {
+              const res = await getProductAll({});
+              return res.map((item) => ({
+                label: getProductModelName(item.model, item.name),
+                value: item.uuid,
+              }));
+            },
+          },
+          {
+            align: 'left',
+            title: '所属产品',
+            dataIndex: 'refName',
+            width: 160,
+            search: false,
+            ellipsis: true,
+            render: (_, record) => record.refName || '--',
           },
           {
             align: 'center',

@@ -44,6 +44,22 @@ export const renderFileLink = (value?: string) => {
   );
 };
 
+/** 长链接列展示：保留头尾、中间省略，hover 展示完整地址 */
+export const renderEllipsisLink = (value?: string, maxLength = 40) => {
+  if (!value) {
+    return '--';
+  }
+  const text =
+    value.length > maxLength ? `${value.slice(0, maxLength - 16)}…${value.slice(-14)}` : value;
+  return (
+    <Tooltip title={value} placement="topLeft">
+      <Typography.Link href={value} target="_blank" rel="noreferrer">
+        {text}
+      </Typography.Link>
+    </Tooltip>
+  );
+};
+
 /** 文件下载：展示对应类型的文件图标，点击以 blob 方式下载（避免 txt 等类型在浏览器直接预览） */
 export const renderFileDownload = (value?: string) => {
   if (!value) {

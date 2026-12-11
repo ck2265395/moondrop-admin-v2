@@ -285,7 +285,6 @@ export default () => {
         scroll={{ x: 'max-content' }}
         columnsState={{
           defaultValue: {
-            createTime: { show: false },
             updateTime: { show: false },
             // 名称历史遗留字段，默认不展示，可在列设置中勾选
             name: { show: false },
@@ -307,22 +306,6 @@ export default () => {
             // width: 220,
             search: false,
             render: (_, record) => <UuidCell uuid={record.uuid} />,
-          },
-          {
-            align: 'center',
-            title: '创建时间',
-            dataIndex: 'createTime',
-            valueType: 'dateTime',
-            width: 165,
-            search: false,
-          },
-          {
-            align: 'center',
-            title: '编辑时间',
-            dataIndex: 'updateTime',
-            valueType: 'dateTime',
-            width: 165,
-            search: false,
           },
           {
             align: 'center',
@@ -450,6 +433,22 @@ export default () => {
                 </Tooltip>
               );
             },
+          },
+          {
+            align: 'center',
+            title: '创建时间',
+            dataIndex: 'createTime',
+            valueType: 'dateTime',
+            // width: 165,
+            search: false,
+          },
+          {
+            align: 'center',
+            title: '编辑时间',
+            dataIndex: 'updateTime',
+            valueType: 'dateTime',
+            // width: 165,
+            search: false,
           },
           {
             align: 'center',

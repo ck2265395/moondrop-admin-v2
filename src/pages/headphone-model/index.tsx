@@ -11,7 +11,6 @@ import {
 } from '@/services/modules/headphone-model-admin';
 import { listToTable, renderIndex } from '@/utils/table';
 import {
-  DeleteOutlined,
   EditOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -26,9 +25,12 @@ import { useRef, useState } from 'react';
 const EditModel = ({
   data,
   reload,
+  hideIcon,
 }: {
   data?: GetHeadphoneModelAdminAllRes;
   reload?: () => void;
+  /** 表格行内按钮不显示图标，工具栏新建按钮保留 */
+  hideIcon?: boolean;
 }) => {
   const { md } = Grid.useBreakpoint();
   const { runAsync: postRun } = useRequest(postHeadphoneModelAdmin, {
@@ -53,7 +55,10 @@ const EditModel = ({
       layout="vertical"
       title={data ? '编辑耳机型号' : '新建耳机型号'}
       trigger={
-        <Button type="primary" icon={data ? <EditOutlined /> : <PlusOutlined />}>
+        <Button
+          type="primary"
+          icon={hideIcon ? undefined : data ? <EditOutlined /> : <PlusOutlined />}
+        >
           {data ? '编辑' : '新建'}
         </Button>
       }
@@ -158,7 +163,7 @@ export default () => {
             width: 180,
             render: (_, record) => (
               <Space size={4}>
-                <EditModel data={record} reload={() => actionRef.current?.reload()} />
+                <EditModel data={record} reload={() => actionRef.current?.reload()} hideIcon />
                 <Popconfirm
                   title="确定删除吗?"
                   okText="确定"
@@ -169,7 +174,6 @@ export default () => {
                   <Button
                     type="primary"
                     danger
-                    icon={<DeleteOutlined />}
                     loading={deleteLoading[record.uuid]}
                   >
                     删除
