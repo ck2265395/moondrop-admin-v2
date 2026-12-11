@@ -1,14 +1,18 @@
-// moondrop-admin-v2 正式环境部署：本地 npm run build:prod 后，Jenkins 只负责打包 dist -> 上传 -> 解压切换
+// moondrop-admin-v2 正式环境部署：Windows Agent 上构建，Linux 节点打包 dist -> 上传 -> 解压切换
 // 正式环境目录是 /home/prod-env/moondrop-admin-new（阿里云上叫 moondrop-admin-new，不是 moondrop-admin-v2）
 // nginx 通过同域子路径 /new/ 对外提供，见 nginx default 配置的 alias
 // Jenkins Job 用 "Pipeline script from SCM"，Script Path 填 Jenkinsfile.prod
+// 前置：Jenkins 中存在 label 为 windows 的 Windows Agent，且原 Linux 节点已打上 linux 标签
 pipeline {
-  agent any
+  // 除构建阶段外，其余阶段都在 Linux 容器节点执行
+  agent { label 'linux' }
 
   options {
     timestamps()
     disableConcurrentBuilds()
     buildDiscarder(logRotator(numToKeepStr: '30'))
+    // 不覆盖 Windows 工作副本，直接构建目录下的当前代码（与原先本地手工构建一致）
+    skipDefaultCheckout(true)
   }
 
   environment {
@@ -23,11 +27,25 @@ pipeline {
   }
 
   stages {
-    stage('校验本地 dist') {
+    stage('构建（Windows Agent）') {
+      agent {
+        node {
+          label 'windows'
+          // Windows 侧工程目录，构建产物 dist 与 SRC_DIR 挂载的是同一个目录
+          customWorkspace 'C:\\phpstudy_pro\\WWW\\nodejs\\moondrop-admin-v2'
+        }
+      }
+      steps {
+        // 直接复用本地已装好的 node_modules，不做安装：避免删除被 dev server 占用的文件，也省掉每次几分钟的安装
+        bat 'chcp 65001 > nul && npm run build:prod'
+      }
+    }
+
+    stage('校验 dist') {
       steps {
         sh '''
           test -f "$SRC_DIR/dist/index.html" || {
-            echo "没有找到 $SRC_DIR/dist/index.html，请先在本地执行 npm run build:prod"; exit 1; }
+            echo "没有找到 $SRC_DIR/dist/index.html，构建阶段可能失败，或 SRC_DIR 与 Windows 工程目录不是同一个挂载"; exit 1; }
           test -f "$SRC_DIR/dist/commit.txt" || echo "警告：dist 里没有 commit.txt，可能不是最新构建"
           ls -lh "$SRC_DIR/dist" | head -5
         '''
