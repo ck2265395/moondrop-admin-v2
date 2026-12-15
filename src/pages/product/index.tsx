@@ -11,7 +11,7 @@ import {
 } from '@/services/modules/product-relation';
 import { getProductSyncStatus } from '@/services/modules/product-sync';
 import { deviceType } from '@/utils/data';
-import { renderIndex, tablePagination } from '@/utils/table';
+import { renderFileDownload, renderIndex, tablePagination } from '@/utils/table';
 import { completeImgUrl } from '@/utils/utils';
 import {
   CloseOutlined,
@@ -415,6 +415,13 @@ export default () => {
                 </Tooltip>
               );
             },
+          },
+          {
+            align: 'center',
+            title: '频响文件',
+            search: false,
+            dataIndex: 'freqResponse',
+            render: (_, record) => renderFileDownload(record.freqResponse),
           },
           {
             align: 'center',
