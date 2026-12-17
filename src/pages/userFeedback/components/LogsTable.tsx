@@ -1,4 +1,3 @@
-import { DownloadOutlined } from '@ant-design/icons';
 import type { ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
 import { Button, Typography } from 'antd';
@@ -64,7 +63,6 @@ const columns: ProColumns<FeedbackLogAdminItem>[] = [
         <Button
           type="link"
           size="small"
-          icon={<DownloadOutlined />}
           onClick={async () => {
             try {
               const { url } = await getFeedbackLogDownloadUrl(record.uuid);

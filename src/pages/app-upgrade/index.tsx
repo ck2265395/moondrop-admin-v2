@@ -27,6 +27,7 @@ import {
   postAppUpgrade,
 } from '@/services/modules/app-upgrade';
 import { listToTable, renderFileLink, renderIndex } from '@/utils/table';
+import { formatFileSize } from '@/utils/utils';
 import {
   EditOutlined,
   PlusOutlined,
@@ -272,7 +273,9 @@ const EditUpgrade = ({
       title={data ? '编辑应用更新' : '新建应用更新'}
       trigger={
         <Button
-          type="primary"
+          // 行内编辑用轻量文字按钮，工具栏新建保留实心主色
+          type={data && hideIcon ? 'link' : 'primary'}
+          size={data && hideIcon ? 'small' : 'middle'}
           icon={hideIcon ? undefined : data ? <EditOutlined /> : <PlusOutlined />}
         >
           {data ? '编辑' : '新建'}
@@ -430,7 +433,9 @@ const EditHotPatch = ({
       title={data ? '编辑热更新补丁' : '新建热更新补丁'}
       trigger={
         <Button
-          type="primary"
+          // 行内编辑用轻量文字按钮，工具栏新建保留实心主色
+          type={data && hideIcon ? 'link' : 'primary'}
+          size={data && hideIcon ? 'small' : 'middle'}
           icon={hideIcon ? undefined : data ? <EditOutlined /> : <PlusOutlined />}
         >
           {data ? '编辑' : '新建'}
@@ -724,25 +729,31 @@ const HotPatchList = () => {
             valueType: 'dateTime',
           },
           {
-            align: 'center',
+            align: 'left',
             title: '补丁包',
             dataIndex: 'downloadUrl',
             search: false,
-            render: (_, record) => renderFileLink(record.downloadUrl),
+            width: 240,
+            // 只展示文件名，hover 显示完整路径
+            render: (_, record) => renderFileLink(record.downloadUrl, true),
           },
           ...(md
             ? [
                 {
-                  align: 'center' as const,
+                  align: 'right' as const,
                   title: '文件大小',
                   dataIndex: 'fileSize',
                   search: false,
+                  width: 110,
+                  render: (_: unknown, record: GetAppHotPatchAllRes) =>
+                    formatFileSize(record.fileSize),
                 },
                 {
-                  align: 'center' as const,
+                  align: 'right' as const,
                   title: 'check下载',
                   dataIndex: 'downloadCountByCheck',
                   search: false,
+                  width: 110,
                 },
               ]
             : []),
@@ -771,9 +782,9 @@ const HotPatchList = () => {
             align: 'center',
             title: '操作',
             valueType: 'option',
-            width: md ? 150 : 120,
+            width: md ? 120 : 100,
             render: (_, record) => (
-              <Space>
+              <Space size={4}>
                 <EditHotPatch
                   data={record}
                   reload={actionRef.current?.reload}
@@ -781,7 +792,7 @@ const HotPatchList = () => {
                   hideIcon
                 />
                 <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                  <Button type="primary" danger loading={deleteLoading[record.uuid]}>
+                  <Button type="link" danger size="small" loading={deleteLoading[record.uuid]}>
                     删除
                   </Button>
                 </Popconfirm>
@@ -902,31 +913,38 @@ const UpgradeList = () => {
           valueType: 'dateTime',
         },
         {
-          align: 'center',
+          align: 'left',
           title: '安装包',
           dataIndex: 'downloadUrl',
           search: false,
-          render: (_, record) => renderFileLink(record.downloadUrl),
+          width: 240,
+          // 只展示文件名，hover 显示完整路径，避免长 key 撑爆列宽
+          render: (_, record) => renderFileLink(record.downloadUrl, true),
         },
         ...(md
           ? [
               {
-                align: 'center' as const,
+                align: 'right' as const,
                 title: '文件大小',
                 dataIndex: 'fileSize',
                 search: false,
+                width: 110,
+                render: (_: unknown, record: GetAppUpgradeAllRes) =>
+                  formatFileSize(record.fileSize),
               },
               {
-                align: 'center' as const,
+                align: 'right' as const,
                 title: 'check下载',
                 dataIndex: 'downloadCountByCheck',
                 search: false,
+                width: 110,
               },
               {
-                align: 'center' as const,
+                align: 'right' as const,
                 title: 'latest下载',
                 dataIndex: 'downloadCountByLatest',
                 search: false,
+                width: 110,
               },
             ]
           : []),
@@ -962,12 +980,12 @@ const UpgradeList = () => {
           align: 'center',
           title: '操作',
           valueType: 'option',
-          width: md ? 150 : 120,
+          width: md ? 120 : 100,
           render: (_, record) => (
-            <Space>
+            <Space size={4}>
               <EditUpgrade data={record} reload={actionRef.current?.reload} hideIcon />
               <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                <Button type="primary" danger loading={deleteLoading[record.uuid]}>
+                <Button type="link" danger size="small" loading={deleteLoading[record.uuid]}>
                   删除
                 </Button>
               </Popconfirm>

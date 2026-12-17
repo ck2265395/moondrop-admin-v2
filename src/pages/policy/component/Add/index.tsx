@@ -60,7 +60,11 @@ export default (props: Props) => {
         width: md ? 400 : '100%',
         getContainer: undefined,
       }}
-      trigger={<Button type="primary">{data?.uuid ? '编辑' : '新建'}</Button>}
+      trigger={
+        <Button type={data?.uuid ? 'link' : 'primary'} size={data?.uuid ? 'small' : 'middle'}>
+          {data?.uuid ? '编辑' : '新建'}
+        </Button>
+      }
       onFinish={(val) => {
         const values = val as FormData;
         let service;

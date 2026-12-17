@@ -317,7 +317,7 @@ export default () => {
             render: (_, record) => (
               <Space>
                 <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                  <Button danger type="primary" loading={deleteLoading[record.uuid]}>
+                  <Button danger type="link" size="small" loading={deleteLoading[record.uuid]}>
                     删除
                   </Button>
                 </Popconfirm>

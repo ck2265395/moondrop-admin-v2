@@ -131,7 +131,11 @@ const EditAudio = ({ data, reload }: { data?: GetWhiteNoiseAudioRes; reload?: ()
       form={form}
       layout="vertical"
       title={data ? '编辑白噪音' : '新建白噪音'}
-      trigger={<Button type="primary">{data ? '编辑' : '新建'}</Button>}
+      trigger={
+        <Button type={data ? 'link' : 'primary'} size={data ? 'small' : 'middle'}>
+          {data ? '编辑' : '新建'}
+        </Button>
+      }
       drawerProps={{ width: md ? 520 : '100%', maskClosable: false, getContainer: undefined }}
       initialValues={{
         status: 1,
@@ -387,7 +391,7 @@ const AudioList = () => {
             <Space>
               <EditAudio data={record} reload={actionRef.current?.reload} />
               <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                <Button danger type="primary" loading={deleteLoading[record.uuid]}>
+                <Button danger type="link" size="small" loading={deleteLoading[record.uuid]}>
                   删除
                 </Button>
               </Popconfirm>
@@ -438,7 +442,11 @@ const EditTag = ({ data, reload }: { data?: GetWhiteNoiseAudioTagRes; reload?: (
       form={form}
       layout="vertical"
       title={data ? '编辑标签' : '新建标签'}
-      trigger={<Button type="primary">{data ? '编辑' : '新建'}</Button>}
+      trigger={
+        <Button type={data ? 'link' : 'primary'} size={data ? 'small' : 'middle'}>
+          {data ? '编辑' : '新建'}
+        </Button>
+      }
       drawerProps={{ width: md ? 520 : '100%', maskClosable: false, getContainer: undefined }}
       initialValues={{ status: 1, sort: 0, extraLangs: [] }}
       onVisibleChange={(visible) => {
@@ -902,7 +910,7 @@ const TagList = () => {
             <Space>
               <EditTag data={record} reload={reloadTable} />
               <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                <Button danger type="primary" loading={deleteLoading[record.uuid]}>
+                <Button danger type="link" size="small" loading={deleteLoading[record.uuid]}>
                   删除
                 </Button>
               </Popconfirm>

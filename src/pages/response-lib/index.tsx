@@ -42,7 +42,11 @@ const EditResponseLib = ({ data, reload }: { data?: GetResponseLibRes; reload?: 
       form={form}
       layout="vertical"
       title={data ? '编辑频响库' : '新建频响库'}
-      trigger={<Button type="primary">{data ? '编辑' : '新建'}</Button>}
+      trigger={
+        <Button type={data ? 'link' : 'primary'} size={data ? 'small' : 'middle'}>
+          {data ? '编辑' : '新建'}
+        </Button>
+      }
       drawerProps={{ width: md ? 420 : '100%', maskClosable: false, getContainer: undefined }}
       onVisibleChange={(visible) => {
         if (visible && data) {
@@ -95,7 +99,11 @@ const EditTags = ({ record, reload }: { record: GetResponseLibRes; reload?: () =
       form={form}
       layout="vertical"
       title={`编辑标签：${record.name}`}
-      trigger={<Button>标签</Button>}
+      trigger={
+        <Button type="link" size="small">
+          标签
+        </Button>
+      }
       drawerProps={{ width: md ? 420 : '100%', maskClosable: false, getContainer: undefined }}
       onVisibleChange={(visible) => {
         if (visible) {
@@ -193,7 +201,7 @@ export default () => {
                 <EditTags record={record} reload={() => actionRef.current?.reload()} />
                 <EditResponseLib data={record} reload={() => actionRef.current?.reload()} />
                 <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                  <Button danger type="primary" loading={deleteLoading[record.uuid]}>
+                  <Button danger type="link" size="small" loading={deleteLoading[record.uuid]}>
                     删除
                   </Button>
                 </Popconfirm>

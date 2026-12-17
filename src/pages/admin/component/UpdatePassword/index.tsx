@@ -42,7 +42,11 @@ export default (props: Props) => {
         width: md ? 400 : '100%',
         getContainer: undefined,
       }}
-      trigger={<Button type="primary">修改密码</Button>}
+      trigger={
+        <Button type="link" size="small">
+          修改密码
+        </Button>
+      }
       onFinish={handleSubmit}
     >
       <ProFormText.Password

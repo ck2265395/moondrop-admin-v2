@@ -469,19 +469,31 @@ export default () => {
                   <Add
                     reload={actionRef.current?.reload}
                     data={{ ...record }}
-                    trigger={<Button type="primary">编辑</Button>}
+                    trigger={
+                      <Button type="link" size="small">
+                        编辑
+                      </Button>
+                    }
                   />
                   <Relation
                     data={record}
                     type="product"
                     reload={actionRef.current?.reload}
-                    trigger={<Button>产品关联</Button>}
+                    trigger={
+                      <Button type="link" size="small">
+                        产品关联
+                      </Button>
+                    }
                   />
                   <Relation
                     data={record}
                     type="ota"
                     reload={actionRef.current?.reload}
-                    trigger={<Button>OTA关联</Button>}
+                    trigger={
+                      <Button type="link" size="small">
+                        OTA关联
+                      </Button>
+                    }
                   />
                   <ManualQrCode
                     uuid={record.uuid}
@@ -498,7 +510,7 @@ export default () => {
                       deleteBrandRun(record.uuid);
                     }}
                   >
-                    <Button type="primary" danger>
+                    <Button type="link" danger size="small">
                       删除
                     </Button>
                   </Popconfirm>

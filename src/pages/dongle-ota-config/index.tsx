@@ -266,7 +266,8 @@ export default () => {
               return (
                 <Space size={8} wrap={false} style={{ whiteSpace: 'nowrap' }}>
                   <Button
-                    type="primary"
+                    type="link"
+                    size="small"
                     loading={duplicatingUuid === record.uuid}
                     disabled={Boolean(duplicatingUuid)}
                     onClick={duplicateConfirm}
@@ -294,7 +295,7 @@ export default () => {
                       handleDelete(record.uuid);
                     }}
                   >
-                    <Button type="primary" danger>
+                    <Button type="link" danger size="small">
                       删除
                     </Button>
                   </Popconfirm>

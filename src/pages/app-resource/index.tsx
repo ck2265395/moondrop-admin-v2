@@ -23,8 +23,6 @@ import {
 import { deviceType, NULL_UUID, type DeviceType } from '@/utils/data';
 import { flat2Tree, getProductModelName, sortTreeChildrenByName } from '@/utils/utils';
 import {
-  DeleteOutlined,
-  EditOutlined,
   FileAddOutlined,
   FormOutlined,
   PlusOutlined,
@@ -564,7 +562,11 @@ const DictForm = ({ data, reload }: EditDictProps) => {
       layout="vertical"
       title={data ? '编辑功能配置字典' : '新建功能配置字典'}
       trigger={
-        <Button type="primary" icon={data ? <EditOutlined /> : <PlusOutlined />}>
+        <Button
+          type={data ? 'link' : 'primary'}
+          size={data ? 'small' : 'middle'}
+          icon={data ? undefined : <PlusOutlined />}
+        >
           {data ? '编辑' : '新建'}
         </Button>
       }
@@ -686,9 +688,9 @@ const DictTab = () => {
                 onConfirm={() => deleteRun(record.uuid)}
               >
                 <Button
-                  type="primary"
+                  type="link"
                   danger
-                  icon={<DeleteOutlined />}
+                  size="small"
                   loading={deleteLoading[record.uuid]}
                 >
                   删除

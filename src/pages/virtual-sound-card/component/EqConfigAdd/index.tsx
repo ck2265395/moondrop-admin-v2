@@ -143,7 +143,11 @@ export default (props: Props) => {
         width: md ? 400 : '100%',
         getContainer: undefined,
       }}
-      trigger={<Button type="primary">{data?.uuid ? '编辑' : '新建静态EQ配置'}</Button>}
+      trigger={
+        <Button type={data ? 'link' : 'primary'} size={data ? 'small' : 'middle'}>
+          {data?.uuid ? '编辑' : '新建静态EQ配置'}
+        </Button>
+      }
       onFinish={(val) => {
         const values = val as FormData;
         const newValues = {

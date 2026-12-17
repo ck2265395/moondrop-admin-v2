@@ -269,7 +269,7 @@ const ConfigTab = () => {
           okButtonProps={{ loading: deleteLoading[record.uuid] }}
           onConfirm={() => handleDelete(record.uuid)}
         >
-          <Button danger type="primary">
+          <Button danger type="link" size="small">
             删除
           </Button>
         </Popconfirm>,
@@ -506,13 +506,14 @@ const DrcTab = () => {
       width: 140,
       search: false,
       render: (_, record) => [
-        <Button key="edit" type="primary" onClick={() => openEdit(record)}>
+        <Button key="edit" type="link" size="small" onClick={() => openEdit(record)}>
           编辑
         </Button>,
         <Button
           key="del"
-          type="primary"
+          type="link"
           danger
+          size="small"
           onClick={() => {
             Modal.confirm({
               title: '确认删除？',
@@ -756,7 +757,7 @@ const ChannelTab = () => {
       width: 80,
       fixed: 'right',
       render: (_v, record) => (
-        <Button type="primary" onClick={() => openEdit(record)}>
+        <Button type="link" size="small" onClick={() => openEdit(record)}>
           修改
         </Button>
       ),

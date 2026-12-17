@@ -43,7 +43,11 @@ export const COLOR_PRESETS = [
  * 浅色模式内容区背景：中性灰，不带蓝调。
  * 原来的 #f0f2f5 偏蓝、和白卡片对比弱，整页容易显得发灰发蒙。
  */
-export const BODY_BG_LIGHT = '#f2f2f2';
+export const BODY_BG_LIGHT = '#f5f7fa';
+
+/** 全局字体栈：优先 Windows/macOS 自带的中英文清晰字体，避免整页文字发虚 */
+export const APP_FONT_FAMILY =
+  '"Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
 
 /**
  * 风格预设：每一组是一套主色 + 圆角 + 几个"改变整体氛围"的背景/边框 token。
@@ -228,7 +232,10 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   const themeConfig = useMemo(() => {
     const preset = findPreset(state.themePresetId);
-    const token: Record<string, unknown> = {};
+    const token: Record<string, unknown> = {
+      fontFamily: APP_FONT_FAMILY,
+      fontSize: 14,
+    };
     // 预设风格 token 先铺底
     if (preset.colorBgLayout) token.colorBgLayout = preset.colorBgLayout;
     if (preset.colorBorderSecondary) token.colorBorderSecondary = preset.colorBorderSecondary;
@@ -237,12 +244,12 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     token.borderRadius = state.borderRadius;
     // 浅色下加深正文/次要文字与边框，缓解整页发灰、对比度低的问题
     if (resolvedMode !== 'dark') {
-      token.colorText = '#1f1f1f';
-      token.colorTextHeading = '#141414';
-      token.colorTextSecondary = 'rgba(0, 0, 0, 0.72)';
-      token.colorTextTertiary = 'rgba(0, 0, 0, 0.55)';
-      token.colorBorder = '#d0d0d0';
-      if (!preset.colorBorderSecondary) token.colorBorderSecondary = '#e6e6e6';
+      token.colorText = '#1d293b';
+      token.colorTextHeading = '#182230';
+      token.colorTextSecondary = '#64748b';
+      token.colorTextTertiary = '#758398';
+      token.colorBorder = '#d6dfe9';
+      if (!preset.colorBorderSecondary) token.colorBorderSecondary = '#e6ebf1';
     }
     return {
       algorithm: [
@@ -251,9 +258,37 @@ export function ThemeProvider({ children }: PropsWithChildren) {
       ],
       token,
       components: {
-        Menu: { itemBorderRadius: 0 },
+        Layout: { headerHeight: 56, headerPadding: '0 16px' },
+        Menu: {
+          itemHeight: 44,
+          itemBorderRadius: 6,
+          // 左右间距由侧边栏容器统一控制（8px），菜单项本身不再额外缩进
+          itemMarginInline: 0,
+          // 180px 侧边栏内给「Dongle OTA配置」这类长菜单留出足够文字宽度
+          itemPaddingInline: 12,
+          iconMarginInlineEnd: 8,
+          // 选中态跟随主色派生浅色底：浅色 10% 透明度，暗色 20%
+          itemSelectedBg:
+            resolvedMode === 'dark' ? `${state.colorPrimary}33` : `${state.colorPrimary}1a`,
+          itemSelectedColor: state.colorPrimary,
+        },
         // 按钮圆角比全局圆角小一档，视觉更利落；全局设为 0 时按钮同样保持直角
         Button: { borderRadius: Math.min(5, state.borderRadius) },
+        Breadcrumb: {
+          itemColor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.55)' : '#64748b',
+          lastItemColor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.85)' : '#475569',
+          linkColor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.55)' : '#64748b',
+          separatorColor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.35)' : '#94a3b8',
+          fontSize: 13,
+        },
+        Table: {
+          headerBg: resolvedMode === 'dark' ? '#1d1d1d' : '#f6f8fb',
+          headerColor: resolvedMode === 'dark' ? 'rgba(255,255,255,0.85)' : '#37465a',
+          headerSplitColor: 'transparent',
+          rowHoverBg: resolvedMode === 'dark' ? 'rgba(255,255,255,0.06)' : '#f5f9ff',
+          cellPaddingBlock: 12,
+          cellPaddingInline: 12,
+        },
       },
     };
   }, [resolvedMode, state.compact, state.colorPrimary, state.borderRadius, state.themePresetId]);
@@ -262,6 +297,24 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     document.body.style.background = resolvedMode === 'dark' ? '#0a0a0a' : BODY_BG_LIGHT;
   }, [resolvedMode]);
+
+  // 输出少量颜色到 CSS 变量，供 global.less 的公共样式复用（跟随明暗主题切换）
+  useEffect(() => {
+    const style = document.documentElement.style;
+    style.setProperty('--app-color-primary', state.colorPrimary);
+    style.setProperty('--app-color-error', resolvedMode === 'dark' ? '#ff7875' : '#ff4d4f');
+    if (resolvedMode === 'dark') {
+      style.setProperty('--app-bg-layout', '#0a0a0a');
+      style.setProperty('--app-bg-container', '#141414');
+      style.setProperty('--app-border-secondary', 'rgba(255,255,255,0.08)');
+      style.setProperty('--app-text-secondary', 'rgba(255,255,255,0.55)');
+    } else {
+      style.setProperty('--app-bg-layout', BODY_BG_LIGHT);
+      style.setProperty('--app-bg-container', '#ffffff');
+      style.setProperty('--app-border-secondary', '#e6ebf1');
+      style.setProperty('--app-text-secondary', '#64748b');
+    }
+  }, [resolvedMode, state.colorPrimary]);
 
   // 从当前预设派生出 Header 背景色（无背景图时 Layout 用这个）
   const preset = findPreset(state.themePresetId);

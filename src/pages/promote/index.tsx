@@ -147,7 +147,7 @@ export default () => {
                       handleDelete(record.uuid);
                     }}
                   >
-                    <Button type="primary" danger loading={deleteLoading[record.uuid]}>
+                    <Button type="link" danger size="small" loading={deleteLoading[record.uuid]}>
                       删除
                     </Button>
                   </Popconfirm>

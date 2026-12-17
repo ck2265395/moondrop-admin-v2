@@ -324,12 +324,15 @@ export default () => {
                       }}
                     />
                   )} */}
-                  {record.type === OtaConfigType.CONFIG && <EQ otaConfigUuid={record.uuid} />}
                   {record.type === OtaConfigType.CONFIG && (
-                    <Voice otaConfigUuid={record.uuid} buttonType="default" />
+                    <EQ otaConfigUuid={record.uuid} link />
+                  )}
+                  {record.type === OtaConfigType.CONFIG && (
+                    <Voice otaConfigUuid={record.uuid} link />
                   )}
                   <Button
-                    type="default"
+                    type="link"
+                    size="small"
                     loading={duplicatingUuid === record.uuid}
                     disabled={Boolean(duplicatingUuid)}
                     onClick={duplicateConfirm}
@@ -337,7 +340,7 @@ export default () => {
                     创建副本
                   </Button>
                   <Add
-                    buttonType="default"
+                    link
                     reload={actionRef.current?.reload}
                     data={{
                       ...record,
@@ -375,7 +378,7 @@ export default () => {
                       handleDelete(record.uuid);
                     }}
                   >
-                    <Button type="primary" danger>
+                    <Button type="link" danger size="small">
                       删除
                     </Button>
                   </Popconfirm>

@@ -380,7 +380,7 @@ export default function UserFeedbackTable() {
             render: (_, record) => {
               return (
                 <Space direction="horizontal">
-                  <Button type="primary" size="small" onClick={() => openReply(record)}>
+                  <Button type="link" size="small" onClick={() => openReply(record)}>
                     回复
                   </Button>
                   <Popconfirm
@@ -389,7 +389,7 @@ export default function UserFeedbackTable() {
                       await openDel(record);
                     }}
                   >
-                    <Button type="primary" danger size="small" loading={deletingId === record.uuid}>
+                    <Button type="link" danger size="small" loading={deletingId === record.uuid}>
                       删除
                     </Button>
                   </Popconfirm>

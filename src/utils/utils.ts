@@ -12,6 +12,20 @@ export const getProductModelName = (model: string, name?: string) => {
   return `${model}`;
 };
 
+/** 字节数转可读的文件大小（B/KB/MB/GB/TB），最多保留两位小数 */
+export const formatFileSize = (bytes?: number): string => {
+  if (!bytes || bytes <= 0) return '--';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let size = bytes;
+  let unitIndex = 0;
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+  const value = unitIndex === 0 ? String(size) : size.toFixed(2).replace(/\.?0+$/, '');
+  return `${value} ${units[unitIndex]}`;
+};
+
 /**
  * 下载远程文件：跨域 CDN 上的 txt 等可预览文件，浏览器会忽略 a 标签的 download 属性直接打开预览，
  * 所以先 fetch 转 blob 再用本地 objectURL 触发下载；fetch 失败（如 CDN 未配 CORS）时降级为新标签打开

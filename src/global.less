@@ -1,17 +1,98 @@
 body {
   margin: 0;
+  // 与 ThemeProvider 的 fontFamily token 保持一致，覆盖非 antd 元素（自定义 div、表格外文本）
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+  // 明暗两套底色由 ThemeProvider 写入 CSS 变量，这里统一复用，避免路由切换露白
+  background: var(--app-bg-layout);
 }
 
-// PageContainer 默认 padding: 24px，会让面包屑和内容之间产生大片空白。
-// 面包屑在 layouts 层自己管间距，所以 PageContainer 这里统一把顶部清掉。
-// .ant-pro-page-container-children-container {
-//   padding-top: 5px !important;
-// }
+// 内容区统一容器：面包屑白栏由 layouts 层渲染，这里只负责内容的内边距。
+// PageContainer 自带的 padding（无 header 时上下各 24px）会和布局层叠出大片空白，
+// 所以统一清零，改由本层控制：有 Tab 8px、无 Tab 16px，左右 24px。
+.app-page-body {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 24px 24px;
+
+  &:has(.ant-tabs-nav) {
+    padding-top: 8px;
+  }
+
+  .ant-pro-page-container,
+  .ant-pro-page-container-children-container {
+    padding: 0;
+    background: transparent;
+  }
+
+  // 筛选区域：独立轻量白卡，与下方表格卡片分开
+  .ant-pro-table-search {
+    margin-block-end: 16px;
+    padding: 18px 20px;
+    background: var(--app-bg-container);
+    border: 1px solid var(--app-border-secondary);
+    border-radius: 8px;
+  }
+
+  // 表格卡片：ProTable 默认用 ProCard 包裹，这里统一轻量边框
+  .ant-pro-table > .ant-pro-card {
+    border: 1px solid var(--app-border-secondary);
+    box-shadow: none;
+  }
+
+  // 表格行内操作使用文字按钮，降低大片实心按钮的视觉干扰
+  .ant-table-tbody .ant-btn-link {
+    padding-inline: 4px;
+  }
+
+  // 表格行内仍是实心按钮的页面，统一降级为文字按钮：
+  // 保留主色/危险色语义，只去掉实心底与边框，避免逐页改业务代码
+  .ant-table-tbody .ant-btn-primary {
+    padding-inline: 4px;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--app-color-primary);
+
+    &:not(:disabled):hover,
+    &:not(:disabled):focus {
+      background: transparent;
+      border-color: transparent;
+      color: var(--app-color-primary);
+      text-decoration: underline;
+    }
+  }
+
+  .ant-table-tbody .ant-btn-primary.ant-btn-dangerous {
+    color: var(--app-color-error);
+
+    &:not(:disabled):hover,
+    &:not(:disabled):focus {
+      color: var(--app-color-error);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .app-page-body {
+    padding: 16px 12px 16px;
+
+    &:has(.ant-tabs-nav) {
+      padding-top: 8px;
+    }
+  }
+}
 
 // Header 背景图启用时，顶栏 horizontal Menu 默认带的 #001529 背景
 // 会盖掉 Header 的 background-image，强制透明让背景图透出来
 .ant-layout-header > .ant-menu-horizontal {
   background: transparent !important;
+}
+
+// 顶部深色导航的一级菜单选中态保留原来的主色实心块；
+// 侧边栏菜单的浅色选中底由 Menu token（itemSelectedBg）单独控制
+.ant-layout-header .ant-menu-horizontal > .ant-menu-item-selected {
+  background-color: var(--app-color-primary);
+  color: #ffffff;
 }
 
 // Sider 背景图启用时，inline Menu 默认深色背景也会盖掉

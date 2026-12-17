@@ -13,8 +13,6 @@ import {
 } from '@/services/modules/freq-response-admin';
 import { pageToTable, renderFileDownload, renderIndex, tablePagination } from '@/utils/table';
 import {
-  DeleteOutlined,
-  EditOutlined,
   PlusOutlined,
   ReloadOutlined,
   SearchOutlined,
@@ -60,7 +58,11 @@ const EditModel = ({
       layout="vertical"
       title={data ? '编辑频响曲线' : '新建频响曲线'}
       trigger={
-        <Button type="primary" icon={data ? <EditOutlined /> : <PlusOutlined />}>
+        <Button
+          type={data ? 'link' : 'primary'}
+          size={data ? 'small' : 'middle'}
+          icon={data ? undefined : <PlusOutlined />}
+        >
           {data ? '编辑' : '新建'}
         </Button>
       }
@@ -232,9 +234,9 @@ export default () => {
                   onConfirm={() => handleDelete(record.uuid)}
                 >
                   <Button
-                    type="primary"
+                    type="link"
                     danger
-                    icon={<DeleteOutlined />}
+                    size="small"
                     loading={deleteLoading[record.uuid]}
                   >
                     删除

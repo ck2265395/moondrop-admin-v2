@@ -377,7 +377,9 @@ const ManualQrCode = ({ uuid, model, manualI18n }: Props) => {
 
   return (
     <>
-      <Button onClick={openDrawer}>导出说明书二维码</Button>
+      <Button type="link" size="small" onClick={openDrawer}>
+        导出说明书二维码
+      </Button>
       <Drawer
         open={open}
         width={420}

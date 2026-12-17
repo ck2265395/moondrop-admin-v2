@@ -44,10 +44,34 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { history, useIntl, useLocation, useModel, Outlet } from '@umijs/max';
-import { Avatar, Breadcrumb, Button, Drawer, Dropdown, Grid, Layout, Menu, message, Modal, Space, Tooltip } from 'antd';
+import {
+  Avatar,
+  Breadcrumb,
+  Button,
+  Drawer,
+  Dropdown,
+  Grid,
+  Layout,
+  Menu,
+  message,
+  Modal,
+  Space,
+  Tooltip,
+  theme,
+} from 'antd';
 import { useRequest } from 'ahooks';
 import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
+
+/** 顶部深色导航高度：布局内所有位置（内容区 margin、侧边栏 top）统一引用，避免多处硬编码不一致 */
+const HEADER_HEIGHT = 56;
+/** 侧边栏宽度 */
+const SIDER_WIDTH = 180;
+const SIDER_COLLAPSED_WIDTH = 64;
+/** 侧边栏顶部导航工具栏 / 右侧面包屑栏高度，两者严格等高 */
+const NAV_TOOLBAR_HEIGHT = 44;
+const BREADCRUMB_HEIGHT = 44;
+
 
 interface MenuDataItem {
   path: string;
@@ -322,7 +346,7 @@ export default function BasicLayout() {
 
   const siderRoutes = activeTopItem?.routes ?? [];
   const hasSider = siderRoutes.length > 0;
-  const siderWidth = siderCollapsed ? 64 : 180;
+  const siderWidth = siderCollapsed ? SIDER_COLLAPSED_WIDTH : SIDER_WIDTH;
 
   const handleLogout = () => {
     Modal.confirm({
@@ -361,6 +385,7 @@ export default function BasicLayout() {
   );
   // 从当前主题预设派生 Header 背景色，换预设时自动跟着变
   const { headerBgColor } = useTheme();
+  const { token } = theme.useToken();
   const headerStyle: React.CSSProperties = {
     position: 'fixed',
     top: 0,
@@ -369,6 +394,8 @@ export default function BasicLayout() {
     zIndex: 100,
     display: 'flex',
     alignItems: 'center',
+    height: HEADER_HEIGHT,
+    lineHeight: `${HEADER_HEIGHT}px`,
     padding: '0 16px',
     // 有图：半透明黑遮罩 + 背景图；无图：用预设的 headerBgColor 兜底
     backgroundImage: headerBgUrl
@@ -382,11 +409,10 @@ export default function BasicLayout() {
   const siderBaseBg = mode === 'dark' ? '#141414' : '#ffffff';
   const siderStyle: React.CSSProperties = {
     position: 'fixed',
-    top: 56,
+    top: HEADER_HEIGHT,
     bottom: 0,
     left: 0,
     overflow: 'auto',
-    paddingTop: 8,
     // 有图：半透明黑遮罩 + 背景图；无图：默认白底/深色底
     backgroundImage: siderBgUrl
       ? `linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(${completeImgUrl(siderBgUrl)})`
@@ -395,12 +421,38 @@ export default function BasicLayout() {
     backgroundPosition: siderBgUrl ? 'center' : undefined,
     backgroundRepeat: siderBgUrl ? 'no-repeat' : undefined,
     backgroundColor: siderBgUrl ? undefined : siderBaseBg,
-    // 侧边栏与内容区的分隔线：浅色模式半透明灰，深色模式半透明白
-    borderRight: `1px solid ${mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}`,
+    borderRight: `1px solid ${token.colorBorderSecondary}`,
   };
+  // 侧边栏顶部工具栏：与右侧面包屑白栏 44px 等高，底部分割线水平对齐
+  const navToolbarStyle: React.CSSProperties = {
+    position: 'sticky',
+    top: 0,
+    zIndex: 2,
+    flexShrink: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: siderCollapsed ? 'center' : 'flex-start',
+    gap: 8,
+    height: NAV_TOOLBAR_HEIGHT,
+    padding: siderCollapsed ? 0 : '0 16px',
+    cursor: 'pointer',
+    userSelect: 'none',
+    fontSize: 14,
+    color: mode === 'dark' ? 'rgba(255,255,255,0.75)' : '#475569',
+    // 有背景图时半透明，避免完全遮住皮肤图；无图时与侧边栏同色，滚动时不透出菜单
+    background: siderBgUrl
+      ? mode === 'dark'
+        ? 'rgba(20,20,20,0.92)'
+        : 'rgba(255,255,255,0.92)'
+      : siderBaseBg,
+    borderBottom: `1px solid ${token.colorBorderSecondary}`,
+  };
+  const showBreadcrumb =
+    Boolean(breadcrumbItems) && location.pathname !== '/' && location.pathname !== '/dashboard';
+  const bodyPaddingInline = screens.md ? 24 : 12;
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
       <Layout.Header style={headerStyle}>
         {hasSider && isMobile ? (
           <MenuUnfoldOutlined
@@ -411,7 +463,9 @@ export default function BasicLayout() {
         <span
           style={{
             color: '#fff',
+            fontSize: 16,
             fontWeight: 600,
+            lineHeight: 'normal',
             marginRight: screens.md ? 24 : 12,
             whiteSpace: 'nowrap',
           }}
@@ -502,11 +556,11 @@ export default function BasicLayout() {
           </Dropdown>
         </Space>
       </Layout.Header>
-      <Layout>
+      <Layout style={{ background: token.colorBgLayout }}>
         {hasSider && !isMobile ? (
           <Layout.Sider
-            width={180}
-            collapsedWidth={64}
+            width={SIDER_WIDTH}
+            collapsedWidth={SIDER_COLLAPSED_WIDTH}
             collapsed={siderCollapsed}
             collapsible
             trigger={null}
@@ -515,19 +569,30 @@ export default function BasicLayout() {
             theme={mode === 'dark' ? 'dark' : 'light'}
             style={siderStyle}
           >
-            <Menu
-              key={activeTopItem?.path}
-              mode="inline"
-              theme={mode === 'dark' ? 'dark' : 'light'}
-              inlineCollapsed={siderCollapsed}
-              selectedKeys={[location.pathname]}
-              defaultOpenKeys={siderCollapsed ? [] : siderRoutes
-                .filter((item) => item.routes?.length)
-                .map((item) => item.path)}
-              items={siderMenuItems}
-              onClick={({ key }) => history.push(key)}
-              style={{ borderInlineEnd: 'none' }}
-            />
+            {/* 导航工具栏：只放折叠按钮，不重复展示一级模块名称 */}
+            <div
+              onClick={() => setSiderCollapsed((prev) => !prev)}
+              title={siderCollapsed ? '展开菜单' : '收起菜单'}
+              style={navToolbarStyle}
+            >
+              {siderCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              {siderCollapsed ? null : <span>导航菜单</span>}
+            </div>
+            <div style={{ padding: '8px 8px 16px' }}>
+              <Menu
+                key={activeTopItem?.path}
+                mode="inline"
+                theme={mode === 'dark' ? 'dark' : 'light'}
+                inlineCollapsed={siderCollapsed}
+                selectedKeys={[location.pathname]}
+                defaultOpenKeys={siderCollapsed ? [] : siderRoutes
+                  .filter((item) => item.routes?.length)
+                  .map((item) => item.path)}
+                items={siderMenuItems}
+                onClick={({ key }) => history.push(key)}
+                style={{ borderInlineEnd: 'none', background: 'transparent' }}
+              />
+            </div>
           </Layout.Sider>
         ) : null}
         {hasSider && isMobile ? (
@@ -558,34 +623,44 @@ export default function BasicLayout() {
         ) : null}
         <Layout.Content
           style={{
-            marginTop: 56,
+            marginTop: HEADER_HEIGHT,
             marginLeft: hasSider && !isMobile ? siderWidth : 0,
-            minHeight: 'calc(100vh - 56px)',
+            minHeight: `calc(100vh - ${HEADER_HEIGHT}px)`,
             // flex 子项默认 min-width:auto，宽表格会把 Content 撑出视口导致整页横向滚动条
             minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
+            background: token.colorBgLayout,
+            transition: 'margin-left 0.2s',
           }}
         >
-          {breadcrumbItems && location.pathname !== '/' && location.pathname !== '/dashboard' ? (
+          {/* 独立白色面包屑导航栏：紧贴顶部深色导航，与左侧导航工具栏 44px 严格等高 */}
+          {showBreadcrumb ? (
             <div
               style={{
-                padding: '16px 48px 8px',
-                marginTop: 0,
+                flexShrink: 0,
+                height: BREADCRUMB_HEIGHT,
+                display: 'flex',
+                alignItems: 'center',
+                padding: `0 ${bodyPaddingInline}px`,
+                background: token.colorBgContainer,
+                borderBottom: `1px solid ${token.colorBorderSecondary}`,
+                fontSize: 13,
+                lineHeight: `${BREADCRUMB_HEIGHT}px`,
+                whiteSpace: 'nowrap',
+                overflowX: 'auto',
               }}
             >
               <Breadcrumb
-                style={{ fontSize: 14, fontWeight: 500 }}
+                separator={<span style={{ color: token.colorTextQuaternary }}>›</span>}
                 items={[
                   {
                     title: (
-                      <HomeOutlined
-                        style={{ fontSize: 14, cursor: 'pointer', color: 'inherit' }}
-                      />
+                      <HomeOutlined style={{ fontSize: 13, cursor: 'pointer', color: 'inherit' }} />
                     ),
                     onClick: () => history.push('/dashboard'),
                   },
-                  ...breadcrumbItems.map((item, idx) => ({
+                  ...breadcrumbItems!.map((item, idx) => ({
                     title: item.name,
                     onClick: () => {
                       if (idx < breadcrumbItems!.length - 1) {
@@ -597,12 +672,7 @@ export default function BasicLayout() {
               />
             </div>
           ) : null}
-          <div
-            style={{
-              marginTop: 0,
-              flex: 1,
-            }}
-          >
+          <div className="app-page-body">
             <Outlet />
           </div>
           {/* Footer 版权区 */}
@@ -613,11 +683,8 @@ export default function BasicLayout() {
               padding: '12px 24px',
               fontSize: 12,
               color: mode === 'dark' ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.4)',
-              borderTop:
-                mode === 'dark'
-                  ? '1px solid rgba(255,255,255,0.06)'
-                  : '1px solid rgba(0,0,0,0.06)',
-              background: mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+              borderTop: `1px solid ${token.colorBorderSecondary}`,
+              background: 'transparent',
             }}
           >
             MOONDROP 版权所有 © {footerCompany} ，保留一切权利。{footerIcp}

@@ -290,9 +290,11 @@ export default () => {
                       title="确认通过该管理员的审核申请？"
                       onConfirm={() => handleAudit({ status: 1 }, record.uuid)}
                     >
-                      <Button type="primary">通过</Button>
+                      <Button type="link" size="small">
+                        通过
+                      </Button>
                     </Popconfirm>
-                    <Button type="primary" danger onClick={() => setRejectRecord(record)}>
+                    <Button type="link" danger size="small" onClick={() => setRejectRecord(record)}>
                       驳回
                     </Button>
                   </Space>

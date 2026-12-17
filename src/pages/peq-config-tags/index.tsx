@@ -18,8 +18,6 @@ import {
 import { listToTable, renderFileLink, renderIndex } from '@/utils/table';
 import { completeImgUrl } from '@/utils/utils';
 import {
-  DeleteOutlined,
-  EditOutlined,
   EyeOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -83,7 +81,11 @@ const EditTag = ({
       layout="vertical"
       title={data ? '编辑配置标签' : '新建配置标签'}
       trigger={
-        <Button type="primary" size="middle" icon={data ? <EditOutlined /> : <PlusOutlined />}>
+        <Button
+          type={data ? 'link' : 'primary'}
+          size={data ? 'small' : 'middle'}
+          icon={data ? undefined : <PlusOutlined />}
+        >
           {data ? '编辑' : '新建'}
         </Button>
       }
@@ -428,9 +430,9 @@ export default () => {
                   onConfirm={() => handleDelete(record.uuid)}
                 >
                   <Button
-                    type="primary"
+                    type="link"
                     danger
-                    icon={<DeleteOutlined />}
+                    size="small"
                     loading={deleteLoading[record.uuid]}
                   >
                     删除

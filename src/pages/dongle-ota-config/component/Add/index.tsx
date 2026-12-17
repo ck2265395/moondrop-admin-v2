@@ -97,7 +97,9 @@ export default (props: Props) => {
             <Button type="text" icon={icon} />
           </Tooltip>
         ) : (
-          <Button type="primary">{data?.uuid ? '编辑' : '新建'}</Button>
+          <Button type={data?.uuid ? 'link' : 'primary'} size={data?.uuid ? 'small' : 'middle'}>
+            {data?.uuid ? '编辑' : '新建'}
+          </Button>
         )
       }
       onFinish={(val) => {

@@ -405,6 +405,8 @@ export default () => {
               return (
                 <Space direction="horizontal">
                   <Button
+                    type="link"
+                    size="small"
                     onClick={() => {
                       setPermissionTarget(record);
                       setPermissionValues(record.permissions || []);
@@ -413,8 +415,9 @@ export default () => {
                     权限
                   </Button>
                   <Button
-                    type="primary"
+                    type="link"
                     danger
+                    size="small"
                     loading={deleteLoading[record.uuid]}
                     onClick={() => setDeleteTarget(record)}
                   >

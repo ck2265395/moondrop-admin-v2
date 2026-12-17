@@ -32,15 +32,25 @@ export const listToTable = <T extends unknown>(res: T[]) => ({
 
 export const renderIndex = (_: unknown, __: unknown, index: number) => index + 1;
 
-export const renderFileLink = (value?: string) => {
+export const renderFileLink = (value?: string, fileNameOnly = false) => {
   if (!value) {
     return '--';
   }
   const url = completeImgUrl(value);
+  if (!fileNameOnly) {
+    return (
+      <Typography.Link href={url} target="_blank" rel="noreferrer" ellipsis>
+        {value}
+      </Typography.Link>
+    );
+  }
+  // 文件名模式：只展示最后一段文件名，hover 用 Tooltip 展示完整路径
   return (
-    <Typography.Link href={url} target="_blank" rel="noreferrer" ellipsis>
-      {value}
-    </Typography.Link>
+    <Tooltip title={value} placement="topLeft">
+      <Typography.Link href={url} target="_blank" rel="noreferrer" ellipsis>
+        {value.split('/').pop() || value}
+      </Typography.Link>
+    </Tooltip>
   );
 };
 

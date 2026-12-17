@@ -64,7 +64,11 @@ const EditCategory = ({ data, reload }: { data?: GetQaCategoryRes; reload?: () =
       form={form}
       layout="vertical"
       title={data ? '编辑 QA 分类' : '新建 QA 分类'}
-      trigger={<Button type="primary">{data ? '编辑' : '新建'}</Button>}
+      trigger={
+        <Button type={data ? 'link' : 'primary'} size={data ? 'small' : 'middle'}>
+          {data ? '编辑' : '新建'}
+        </Button>
+      }
       drawerProps={{ width: md ? 480 : '100%', maskClosable: false, getContainer: undefined }}
       onOpenChange={(visible) => {
         if (visible && data) {
@@ -117,7 +121,11 @@ const EditQaConfig = ({ record }: { record: GetQaCategoryRes }) => {
       form={form}
       layout="vertical"
       title={`QA 配置：${record.title}`}
-      trigger={<Button>QA项</Button>}
+      trigger={
+        <Button type="link" size="small">
+          QA项
+        </Button>
+      }
       drawerProps={{ width: md ? 760 : '100%', maskClosable: false, getContainer: undefined }}
       onOpenChange={(visible) => {
         if (visible) {
@@ -221,7 +229,7 @@ export default () => {
                 <EditQaConfig record={record} />
                 <EditCategory data={record} reload={() => actionRef.current?.reload()} />
                 <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                  <Button danger type="primary" loading={deleteLoading[record.uuid]}>
+                  <Button danger type="link" size="small" loading={deleteLoading[record.uuid]}>
                     删除
                   </Button>
                 </Popconfirm>

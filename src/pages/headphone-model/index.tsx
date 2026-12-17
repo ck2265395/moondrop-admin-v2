@@ -56,7 +56,9 @@ const EditModel = ({
       title={data ? '编辑耳机型号' : '新建耳机型号'}
       trigger={
         <Button
-          type="primary"
+          // 行内编辑用轻量文字按钮，工具栏新建保留实心主色
+          type={data && hideIcon ? 'link' : 'primary'}
+          size={data && hideIcon ? 'small' : 'middle'}
           icon={hideIcon ? undefined : data ? <EditOutlined /> : <PlusOutlined />}
         >
           {data ? '编辑' : '新建'}
@@ -172,8 +174,9 @@ export default () => {
                   onConfirm={() => deleteRun(record.uuid)}
                 >
                   <Button
-                    type="primary"
+                    type="link"
                     danger
+                    size="small"
                     loading={deleteLoading[record.uuid]}
                   >
                     删除

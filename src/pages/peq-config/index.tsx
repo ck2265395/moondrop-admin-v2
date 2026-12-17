@@ -139,7 +139,7 @@ const CommentListModal = ({
             width: 80,
             render: (_, record) => (
               <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                <Button danger type="primary" size="small" loading={deleteLoading[record.uuid]}>
+                <Button danger type="link" size="small" loading={deleteLoading[record.uuid]}>
                   删除
                 </Button>
               </Popconfirm>
@@ -497,7 +497,7 @@ export default () => {
                       handleDelete(record.uuid);
                     }}
                   >
-                    <Button type="primary" danger loading={deleteLoading[record.uuid]}>
+                    <Button type="link" danger size="small" loading={deleteLoading[record.uuid]}>
                       删除
                     </Button>
                   </Popconfirm>

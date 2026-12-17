@@ -104,7 +104,11 @@ const EditModule = ({
       form={form}
       layout="vertical"
       title={data ? '编辑功能模块' : '新建功能模块'}
-      trigger={<Button type="primary">{data ? '编辑' : '新建'}</Button>}
+      trigger={
+        <Button type={data ? 'link' : 'primary'} size={data ? 'small' : 'middle'}>
+          {data ? '编辑' : '新建'}
+        </Button>
+      }
       drawerProps={{ width: md ? 520 : '100%', maskClosable: false, getContainer: undefined }}
       initialValues={{ status: 1, sort: 0, extraLangs: [] }}
       onVisibleChange={(visible) => {
@@ -498,7 +502,7 @@ const PchubModuleTab = () => {
             <Space>
               <EditModule data={record} reload={loadRows} />
               <Popconfirm title="确定删除吗?" onConfirm={() => handleDelete(record.uuid)}>
-                <Button danger type="primary" loading={deleteLoading[record.uuid]}>
+                <Button danger type="link" size="small" loading={deleteLoading[record.uuid]}>
                   删除
                 </Button>
               </Popconfirm>

@@ -126,7 +126,13 @@ const EditAssetStorage = ({ data, reload }: { data?: GetAssetStorageRes; reload?
       layout="vertical"
       title={isEdit ? '编辑文件存储' : '新建文件存储'}
       trigger={
-        !isEdit ? <Button type="primary">新建</Button> : <Button type="primary">编辑</Button>
+        !isEdit ? (
+          <Button type="primary">新建</Button>
+        ) : (
+          <Button type="link" size="small">
+            编辑
+          </Button>
+        )
       }
       drawerProps={{
         width: md ? 480 : '100%',
@@ -305,13 +311,13 @@ export default () => {
                 <EditAssetStorage data={record} reload={() => actionRef.current?.reload()} />
                 {record.allowDel ? (
                   <Popconfirm title="确定删除吗？" onConfirm={() => handleDelete(record.uuid)}>
-                    <Button danger type="primary" loading={deleteLoading[record.uuid]}>
+                    <Button danger type="link" size="small" loading={deleteLoading[record.uuid]}>
                       删除
                     </Button>
                   </Popconfirm>
                 ) : (
                   <Tooltip title="该文件不允许删除">
-                    <Button danger type="primary" disabled>
+                    <Button danger type="link" size="small" disabled>
                       删除
                     </Button>
                   </Tooltip>
