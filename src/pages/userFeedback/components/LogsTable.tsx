@@ -18,9 +18,12 @@ const columns: ProColumns<FeedbackLogAdminItem>[] = [
   {
     title: '反馈内容',
     dataIndex: 'feedbackContent',
-    ellipsis: true,
-    width: 320,
-    render: (_, record) => record.feedbackContent || '--',
+    width: 400,
+    render: (_, record) => (
+      <div style={{ whiteSpace: 'pre-line', wordBreak: 'break-word', maxWidth: 400 }}>
+        {record.feedbackContent || '--'}
+      </div>
+    ),
   },
   {
     title: '反馈UUID',
