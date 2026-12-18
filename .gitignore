@@ -5,3 +5,5 @@ dist
 .umi-test
 .env
 *.local
+# 构建期生成的更新记录，由 scripts/gen-changelog.mjs 产出
+src/assets/changelog.json

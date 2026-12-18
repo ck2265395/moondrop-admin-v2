@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "changelog": "node scripts/gen-changelog.mjs",
+    "postinstall": "node scripts/gen-changelog.mjs",
+    "prets-check": "node scripts/gen-changelog.mjs",
     "start": "node scripts/gen-changelog.mjs && cross-env PORT=11001 max dev",
     "dev": "node scripts/gen-changelog.mjs && cross-env PORT=11001 max dev",
     "build": "node scripts/gen-changelog.mjs && max build && node scripts/write-build-commit.cjs",

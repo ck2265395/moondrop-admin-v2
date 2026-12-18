@@ -20,9 +20,10 @@ interface Release {
 
 interface Changelog {
   version: string;
-  commit: string;
-  buildTime: string;
   releases: Release[];
+  /** 以下字段由 .umirc.ts 注入，JSON 中可能不存在 */
+  commit?: string;
+  buildTime?: string;
 }
 
 /** 记录用户已查看过的版本，用于"有新记录"小红点 */
@@ -52,8 +53,8 @@ const VersionBadge = ({ collapsed = false }: VersionBadgeProps) => {
   const [hasNew, setHasNew] = useState(false);
 
   const version = process.env.APP_VERSION ? `v${process.env.APP_VERSION}` : changelog.version;
-  const commit = process.env.APP_COMMIT || changelog.commit;
-  const buildTime = process.env.APP_BUILD_TIME || changelog.buildTime;
+  const commit = process.env.APP_COMMIT || changelog.commit || '';
+  const buildTime = process.env.APP_BUILD_TIME || changelog.buildTime || '';
   const releases = changelog.releases.slice(0, MAX_RELEASES);
 
   useEffect(() => {
@@ -147,19 +148,23 @@ const VersionBadge = ({ collapsed = false }: VersionBadgeProps) => {
           >
             当前部署 {version}
           </span>
-          <span
-            style={{
-              fontFamily: 'Consolas, "JetBrains Mono", monospace',
-              color: token.colorTextSecondary,
-            }}
-          >
-            commit {commit}
-          </span>
-          <span>构建于 {dayjs(buildTime).format('YYYY-MM-DD HH:mm')}</span>
+          {commit ? (
+            <span
+              style={{
+                fontFamily: 'Consolas, "JetBrains Mono", monospace',
+                color: token.colorTextSecondary,
+              }}
+            >
+              commit {commit}
+            </span>
+          ) : null}
+          {buildTime ? <span>构建于 {dayjs(buildTime).format('YYYY-MM-DD HH:mm')}</span> : null}
         </div>
 
         {releases.length === 0 ? (
-          <div style={{ color: token.colorTextTertiary, fontSize: 13 }}>暂无更新记录</div>
+          <div style={{ color: token.colorTextTertiary, fontSize: 13, lineHeight: 1.8 }}>
+            暂无更新记录。
+          </div>
         ) : (
           releases.map((release, releaseIndex) => (
             <div
@@ -203,7 +208,11 @@ const VersionBadge = ({ collapsed = false }: VersionBadgeProps) => {
                 <span style={{ fontSize: 14, fontWeight: 600, color: token.colorTextHeading }}>
                   {release.version}
                 </span>
-                <span style={{ fontSize: 12, color: token.colorTextTertiary }}>{release.date}</span>
+                {release.date ? (
+                  <span style={{ fontSize: 12, color: token.colorTextTertiary }}>
+                    {release.date}
+                  </span>
+                ) : null}
                 {releaseIndex === 0 ? (
                   <span
                     style={{
