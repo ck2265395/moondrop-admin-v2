@@ -1,4 +1,17 @@
+import { execSync } from 'node:child_process';
 import { defineConfig } from 'umi';
+import pkg from './package.json';
+
+// 构建期注入的版本信息，供侧边栏版本入口与「更新记录」抽屉使用
+const APP_VERSION = pkg.version;
+const APP_COMMIT = (() => {
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return 'dev';
+  }
+})();
+const APP_BUILD_TIME = new Date().toISOString();
 
 export default defineConfig({
   antd: {},
@@ -83,5 +96,9 @@ export default defineConfig({
     'ENV.v1BaseUrl': 'http://localhost:11000',
     // 说明书动态跳转地址前缀，二维码 targetUrl 由它拼出
     'ENV.manualRedirectBase': 'https://cdn-service-dev.moondroplab.tech/m',
+    // 版本信息（构建期写入，配合 scripts/gen-changelog.mjs 使用）
+    'process.env.APP_VERSION': APP_VERSION,
+    'process.env.APP_COMMIT': APP_COMMIT,
+    'process.env.APP_BUILD_TIME': APP_BUILD_TIME,
   },
 });

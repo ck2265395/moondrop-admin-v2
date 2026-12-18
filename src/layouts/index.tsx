@@ -1,4 +1,5 @@
 import ThemeSettings from '@/components/ThemeSettings';
+import VersionBadge from '@/components/VersionBadge';
 import { getPublicConfig } from '@/services/modules/system-config';
 import { postAdminLogout } from '@/services/modules/admin';
 import { completeImgUrl } from '@/utils/utils';
@@ -578,7 +579,7 @@ export default function BasicLayout() {
               {siderCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               {siderCollapsed ? null : <span>导航菜单</span>}
             </div>
-            <div style={{ padding: '8px 8px 16px' }}>
+            <div style={{ padding: '8px 8px 56px' }}>
               <Menu
                 key={activeTopItem?.path}
                 mode="inline"
@@ -592,6 +593,24 @@ export default function BasicLayout() {
                 onClick={({ key }) => history.push(key)}
                 style={{ borderInlineEnd: 'none', background: 'transparent' }}
               />
+            </div>
+            {/* 版本入口：贴底展示，点击查看更新记录 */}
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                padding: 8,
+                borderTop: `1px solid ${token.colorBorderSecondary}`,
+                background: siderBgUrl
+                  ? mode === 'dark'
+                    ? 'rgba(20,20,20,0.92)'
+                    : 'rgba(255,255,255,0.92)'
+                  : siderBaseBg,
+              }}
+            >
+              <VersionBadge collapsed={siderCollapsed} />
             </div>
           </Layout.Sider>
         ) : null}
