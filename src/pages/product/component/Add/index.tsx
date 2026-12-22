@@ -356,6 +356,7 @@ export default (props: Props) => {
       initialValues={{
         isDongleUpgradable: false,
         retrieveSkuViaSn: true,
+        showBleButton: false,
         variants: [createEmptyVariant('1', true)],
       }}
       onVisibleChange={(val) => {
@@ -373,6 +374,7 @@ export default (props: Props) => {
               isDongleUpgradable: data.isDongleUpgradable,
               dongleUpgradeTypes: data.dongleUpgradeTypes ?? [],
               retrieveSkuViaSn: data.retrieveSkuViaSn,
+              showBleButton: data.showBleButton,
               languageType: data.languageType,
               eqBands: data.eqBands,
               gainRange: data.gainRange,
@@ -446,6 +448,13 @@ export default (props: Props) => {
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="isSpeaker"
         label="是否音箱"
+        checkedChildren="是"
+        unCheckedChildren="否"
+      />
+      <ProFormSwitch
+        fieldProps={{ style: { maxWidth: '100%' } }}
+        name="showBleButton"
+        label="是否显示BLE按钮"
         checkedChildren="是"
         unCheckedChildren="否"
       />

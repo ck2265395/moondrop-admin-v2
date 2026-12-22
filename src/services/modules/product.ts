@@ -76,6 +76,7 @@ export interface GetProductListRes {
   isDongleUpgradable: boolean;
   dongleUpgradeTypes?: string[];
   retrieveSkuViaSn: boolean;
+  showBleButton: boolean;
   createTime: number;
   updateTime: number;
   variants?: ProductSkuItem[];
@@ -137,6 +138,7 @@ export interface PostProductReq {
   isDongleUpgradable?: boolean;
   dongleUpgradeTypes?: string[];
   retrieveSkuViaSn?: boolean;
+  showBleButton?: boolean;
   variants?: ProductSkuItem[];
 }
 export const postProduct = (opt: PostProductReq): Promise<void> => {
