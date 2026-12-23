@@ -306,8 +306,15 @@ export default (props: Props) => {
     },
   });
 
-  const { data: attrDefinitions, refresh: refreshAttrDefinitions } =
-    useRequest(getProductAttrAll);
+  const { data: attrDefinitions, run: loadAttrDefinitions } = useRequest(
+    getProductAttrAll,
+    {
+      manual: true,
+      onSuccess: (definitions) => {
+        form.setFieldsValue({ attrs: buildAttrsValue(data?.attrs, definitions) });
+      },
+    },
+  );
 
   const enabledAttrDefinitions = (attrDefinitions ?? []).filter(
     (definition) => definition.status === 1,
@@ -464,13 +471,7 @@ export default (props: Props) => {
       }}
       onVisibleChange={(val) => {
         if (val) {
-          refreshAttrDefinitions();
-          form.setFieldsValue({
-            attrs: buildAttrsValue(
-              data?.attrs,
-              attrDefinitions ?? [],
-            ),
-          });
+          loadAttrDefinitions();
           if (data?.uuid) {
             form.setFieldsValue({
               model: data.model,
