@@ -1,5 +1,7 @@
 import FileUpload from '@/components/FileUpload';
 import { getAppResourceAllRoot } from '@/services/modules/app-resource';
+import { getProductAttrAll, ProductAttrType } from '@/services/modules/product-attr';
+import type { GetProductAttrRes, ProductAttrValue } from '@/services/modules/product-attr';
 import type { GetProductListRes, PostProductReq, ProductSkuItem } from '@/services/modules/product';
 import { patchProduct, postProduct } from '@/services/modules/product';
 import { deviceType } from '@/utils/data';
@@ -18,6 +20,7 @@ import {
   ProFormSelect,
   ProFormSwitch,
   ProFormText,
+  ProFormTextArea,
 } from '@ant-design/pro-components';
 import { useRequest } from 'ahooks';
 import {
@@ -37,6 +40,26 @@ import {
 import { useMemo, useState, type ReactElement } from 'react';
 
 type DisplayPlatformValue = 1 | 2 | 4 | 8;
+
+/** 扩展属性：已有值优先，缺省时用定义表的默认值 */
+const buildAttrsValue = (
+  raw: Record<string, ProductAttrValue> | undefined,
+  definitions: GetProductAttrRes[],
+): Record<string, ProductAttrValue> => {
+  const attrs: Record<string, ProductAttrValue> = { ...(raw ?? {}) };
+  definitions
+    .filter((definition) => definition.status === 1)
+    .forEach((definition) => {
+      if (
+        !Object.prototype.hasOwnProperty.call(attrs, definition.key) &&
+        definition.defaultValue !== null &&
+        definition.defaultValue !== undefined
+      ) {
+        attrs[definition.key] = definition.defaultValue as ProductAttrValue;
+      }
+    });
+  return attrs;
+};
 
 /** 颜色版本 Form.List 项类型 */
 interface VariantItem {
@@ -283,6 +306,86 @@ export default (props: Props) => {
     },
   });
 
+  const { data: attrDefinitions, refresh: refreshAttrDefinitions } =
+    useRequest(getProductAttrAll);
+
+  const enabledAttrDefinitions = (attrDefinitions ?? []).filter(
+    (definition) => definition.status === 1,
+  );
+
+  /** 扩展属性：按定义的类型渲染对应控件 */
+  const renderAttrField = (definition: GetProductAttrRes) => {
+    const name = ['attrs', definition.key];
+    const fieldProps = { style: { maxWidth: '100%' } };
+    switch (definition.type) {
+      case ProductAttrType.BOOLEAN:
+        return (
+          <ProFormSwitch
+            key={definition.key}
+            name={name}
+            label={definition.name}
+            checkedChildren="是"
+            unCheckedChildren="否"
+            fieldProps={fieldProps}
+          />
+        );
+      case ProductAttrType.NUMBER:
+        return (
+          <ProFormDigit
+            key={definition.key}
+            name={name}
+            label={definition.name}
+            fieldProps={fieldProps}
+          />
+        );
+      case ProductAttrType.TEXT:
+        return (
+          <ProFormTextArea
+            key={definition.key}
+            name={name}
+            label={definition.name}
+            fieldProps={fieldProps}
+          />
+        );
+      case ProductAttrType.ENUM:
+      case ProductAttrType.MULTI_ENUM:
+        return (
+          <ProFormSelect
+            key={definition.key}
+            name={name}
+            label={definition.name}
+            fieldProps={{
+              ...fieldProps,
+              mode:
+                definition.type === ProductAttrType.MULTI_ENUM
+                  ? 'multiple'
+                  : undefined,
+            }}
+            options={(definition.options ?? []).map((option) => ({
+              value: option.value,
+              label: option.label || option.value,
+            }))}
+          />
+        );
+      default:
+        return (
+          <ProFormText
+            key={definition.key}
+            name={name}
+            label={definition.name}
+            fieldProps={fieldProps}
+          />
+        );
+    }
+  };
+
+  /** 扩展属性：取指定锚点下的属性，按组内顺序渲染 */
+  const renderAnchoredAttrs = (anchorKey: string) =>
+    enabledAttrDefinitions
+      .filter((definition) => (definition.anchorKey ?? '') === anchorKey)
+      .sort((a, b) => a.sort - b.sort)
+      .map((definition) => renderAttrField(definition));
+
   const handleSubmit = (val: FormData) => {
     const formVariants = (val.variants ?? []).map((v) => ({
       ...v,
@@ -361,6 +464,13 @@ export default (props: Props) => {
       }}
       onVisibleChange={(val) => {
         if (val) {
+          refreshAttrDefinitions();
+          form.setFieldsValue({
+            attrs: buildAttrsValue(
+              data?.attrs,
+              attrDefinitions ?? [],
+            ),
+          });
           if (data?.uuid) {
             form.setFieldsValue({
               model: data.model,
@@ -422,6 +532,7 @@ export default (props: Props) => {
         />
       )}
       <ProFormText name="model" label="型号" rules={[{ required: true, message: '请输入' }]} />
+      {renderAnchoredAttrs('model')}
       <ProFormSelect
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="type"
@@ -429,6 +540,7 @@ export default (props: Props) => {
         rules={[{ required: true, message: '请选择' }]}
         options={deviceType.$list().map((item) => ({ value: item.key, label: item.value }))}
       />
+      {renderAnchoredAttrs('type')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="hasotaconfig"
@@ -437,6 +549,7 @@ export default (props: Props) => {
         unCheckedChildren="禁用"
         rules={[{ required: true, message: '请选择' }]}
       />
+      {renderAnchoredAttrs('hasotaconfig')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="istws"
@@ -444,6 +557,7 @@ export default (props: Props) => {
         checkedChildren="是"
         unCheckedChildren="否"
       />
+      {renderAnchoredAttrs('istws')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="isSpeaker"
@@ -451,6 +565,7 @@ export default (props: Props) => {
         checkedChildren="是"
         unCheckedChildren="否"
       />
+      {renderAnchoredAttrs('isSpeaker')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="showBleButton"
@@ -458,6 +573,7 @@ export default (props: Props) => {
         checkedChildren="是"
         unCheckedChildren="否"
       />
+      {renderAnchoredAttrs('showBleButton')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="isGamingHeadphone"
@@ -465,6 +581,7 @@ export default (props: Props) => {
         checkedChildren="是"
         unCheckedChildren="否"
       />
+      {renderAnchoredAttrs('isGamingHeadphone')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="isDacAmp"
@@ -472,6 +589,7 @@ export default (props: Props) => {
         checkedChildren="是"
         unCheckedChildren="否"
       />
+      {renderAnchoredAttrs('isDacAmp')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="retrieveSkuViaSn"
@@ -479,6 +597,7 @@ export default (props: Props) => {
         checkedChildren="启用"
         unCheckedChildren="禁用"
       />
+      {renderAnchoredAttrs('retrieveSkuViaSn')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="isDongleUpgradable"
@@ -498,6 +617,7 @@ export default (props: Props) => {
           ) : null
         }
       </ProFormDependency>
+      {renderAnchoredAttrs('isDongleUpgradable')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="isTotalGainSupported"
@@ -505,6 +625,7 @@ export default (props: Props) => {
         checkedChildren="是"
         unCheckedChildren="否"
       />
+      {renderAnchoredAttrs('isTotalGainSupported')}
       <ProFormSwitch
         fieldProps={{ style: { maxWidth: '100%' } }}
         name="isPreGainSupported"
@@ -512,16 +633,24 @@ export default (props: Props) => {
         checkedChildren="是"
         unCheckedChildren="否"
       />
+      {renderAnchoredAttrs('isPreGainSupported')}
       <ProFormText
         name="targetlink"
         label="商品链接"
         rules={[{ required: true, message: '请输入' }]}
       />
+      {renderAnchoredAttrs('targetlink')}
       <ProFormText name="languageType" label="语言类型" />
+      {renderAnchoredAttrs('languageType')}
       <ProFormDigit name="eqBands" label="EQ段数" min={0} />
+      {renderAnchoredAttrs('eqBands')}
       <ProFormText name="gainRange" label="增益范围" />
+      {renderAnchoredAttrs('gainRange')}
       <ProFormText name="qRange" label="Q值范围" />
+      {renderAnchoredAttrs('qRange')}
       <ProFormText name="supportedFilterTypes" label="支持滤波器类型" />
+      {renderAnchoredAttrs('supportedFilterTypes')}
+      {renderAnchoredAttrs('')}
 
       <Form.List name="variants">
         {(fields, { add, remove }) => (
@@ -671,6 +800,7 @@ export default (props: Props) => {
           </>
         )}
       </Form.List>
+      {renderAnchoredAttrs('variants')}
 
       {/* 非 banner 的文件字段保持原样 */}
       <Divider orientation="left">产品文件</Divider>

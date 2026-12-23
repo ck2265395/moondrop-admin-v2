@@ -791,6 +791,7 @@ const ACTION_ENUM = {
 const MODULE_ENUM: Record<string, string> = {
   admin: "管理员",
   product: "产品",
+  "product-attr": "产品扩展属性",
   "product-relation": "产品-关联",
   "product-ota-relation": "OTA-关联",
   "ota-config": "OTA配置",

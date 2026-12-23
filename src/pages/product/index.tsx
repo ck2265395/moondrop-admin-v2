@@ -1,5 +1,6 @@
 import UuidCell from '@/components/UuidCell';
 import ManualQrCode from '@/components/ManualQrCode';
+import { getAdminMine } from '@/services/modules/admin';
 import { getAppResourceAllRoot } from '@/services/modules/app-resource';
 import type { GetProductListReq, GetProductListRes } from '@/services/modules/product';
 import { deleteProduct, getProductAll, getProductPage } from '@/services/modules/product';
@@ -25,10 +26,11 @@ import {
 import { DrawerForm, PageContainer, ProFormSelect, ProTable } from '@ant-design/pro-components';
 import type { ActionType } from '@ant-design/pro-components';
 import { useRequest } from 'ahooks';
-import { Button, Form, Grid, message, Popconfirm, Space, Tag, Tooltip } from 'antd';
+import { Button, Form, Grid, message, Popconfirm, Space, Tabs, Tag, Tooltip } from 'antd';
 import type { ReactElement } from 'react';
 import { useMemo, useRef, useState } from 'react';
 import Add from './component/Add';
+import AttrDict from './component/AttrDict';
 import ChipMigrate from './component/ChipMigrate';
 import Sync from './component/Sync';
 
@@ -137,6 +139,10 @@ const Relation = ({
 
 export default () => {
   const actionRef = useRef<ActionType | undefined>(undefined);
+  // 产品列表 / 扩展属性两个 Tab；扩展属性仅超管可见
+  const [tabKey, setTabKey] = useState('list');
+  const { data: adminMine } = useRequest(getAdminMine);
+  const isSuperAdmin = Boolean(adminMine?.isSuperAdmin);
   // 推送模式：点击工具栏推送图标后表格出现多选框，选中后在顶部操作条里推送
   const [syncMode, setSyncMode] = useState(false);
   const [selectedUuids, setSelectedUuids] = useState<string[]>([]);
@@ -183,7 +189,13 @@ export default () => {
 
   return (
     <PageContainer>
-      <ProTable<GetProductListRes, GetProductListReq>
+      <Tabs
+        activeKey={tabKey}
+        onChange={setTabKey}
+        tabBarStyle={isSuperAdmin ? undefined : { display: 'none' }}
+      >
+        <Tabs.TabPane tab="产品列表" key="list">
+          <ProTable<GetProductListRes, GetProductListReq>
         actionRef={actionRef}
         rowKey="uuid"
         bordered={true}
@@ -520,6 +532,13 @@ export default () => {
           },
         ]}
       />
+        </Tabs.TabPane>
+        {isSuperAdmin && (
+          <Tabs.TabPane tab="扩展属性" key="attrs">
+            <AttrDict />
+          </Tabs.TabPane>
+        )}
+      </Tabs>
       <ChipMigrate
         product={chipMigrateProduct}
         onClose={() => setChipMigrateProduct(undefined)}

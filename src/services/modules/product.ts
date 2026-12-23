@@ -1,5 +1,6 @@
 import type { PageResult } from '@/interfaces/PageResult';
 import type { DeviceType } from '@/utils/data';
+import type { ProductAttrValue } from './product-attr';
 import request from '../request';
 
 export interface GetProductListReq {
@@ -77,6 +78,7 @@ export interface GetProductListRes {
   dongleUpgradeTypes?: string[];
   retrieveSkuViaSn: boolean;
   showBleButton: boolean;
+  attrs?: Record<string, ProductAttrValue>;
   createTime: number;
   updateTime: number;
   variants?: ProductSkuItem[];
@@ -139,6 +141,7 @@ export interface PostProductReq {
   dongleUpgradeTypes?: string[];
   retrieveSkuViaSn?: boolean;
   showBleButton?: boolean;
+  attrs?: Record<string, ProductAttrValue>;
   variants?: ProductSkuItem[];
 }
 export const postProduct = (opt: PostProductReq): Promise<void> => {
