@@ -81,3 +81,52 @@ export const patchAppResource = (uuid: string, data: PatchAppResourceReq): Promi
     data,
   });
 };
+
+export interface AppResourceSyncFunctionItem {
+  uuid: string;
+  name: string;
+  uri: string;
+  status: 'missing' | 'peer_only';
+  selectable: boolean;
+}
+
+export interface AppResourceSyncChipItem {
+  uuid: string;
+  name: string;
+  uri: string;
+  status: 'missing' | 'exists' | 'peer_only';
+  selectable: boolean;
+  functions: AppResourceSyncFunctionItem[];
+}
+
+export interface AppResourceSyncCompareRes {
+  peerConfigured: boolean;
+  peerName: string;
+  chips: AppResourceSyncChipItem[];
+}
+
+export interface AppResourceSyncPushReq {
+  uuids: string[];
+}
+
+export interface AppResourceSyncPushRes {
+  pushed: number;
+  pushedItems: string[];
+  skipped: number;
+  skippedItems: string[];
+}
+
+export const postAppResourceSyncCompare = (): Promise<AppResourceSyncCompareRes> =>
+  request({
+    url: '/api/v1/admin/app-resources/sync/compare',
+    method: 'POST',
+  });
+
+export const postAppResourceSyncPush = (
+  data: AppResourceSyncPushReq,
+): Promise<AppResourceSyncPushRes> =>
+  request({
+    url: '/api/v1/admin/app-resources/sync/push',
+    method: 'POST',
+    data,
+  });
