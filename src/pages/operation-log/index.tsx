@@ -785,6 +785,7 @@ const ACTION_ENUM = {
   audit: { text: "审核" },
   backfill: { text: "回填" },
   "sync-push": { text: "推送同步" },
+  "sync-receive": { text: "接收同步" },
 };
 
 /** 模块英文标识 → 中文展示 */
@@ -840,6 +841,7 @@ const ACTION_COLOR: Record<string, string> = {
   destroy: "red",
   audit: "gold",
   "sync-push": "purple",
+  "sync-receive": "purple",
 };
 
 export default () => {

@@ -25,24 +25,12 @@ export interface ProductSyncOtaConfigItem {
   /** missing-对端不存在（推送时写入）；exists-对端已存在（跳过，不覆盖） */
   peerStatus: 'missing' | 'exists';
   fieldDiffs: ProductSyncFieldDiff[];
-}
-
-export interface ProductSyncAppResourceItem {
-  uuid: string;
-  name: string;
-  uri: string;
-  /** exists-对端同uuid已存在；missing-对端缺失（推送时自动同步，uuid一致）；conflict-对端同名但uuid不一致（推送时由管理员选择关联对端资源或跳过） */
-  peerStatus: 'exists' | 'missing' | 'conflict';
-  /** conflict 时对端资源uuid */
-  peerUuid?: string;
-  /** conflict 时对端资源名称 */
-  peerName?: string;
-  /** conflict 时对端资源的父链名称（自根到直接父节点，供人工比对挂载路径） */
-  peerAncestorNames?: string[];
-  /** missing 时对端缺失的父链祖先节点（推送时自动补齐） */
-  missingAncestors?: { uuid: string; name: string }[];
-  /** missing 时资源在本端的完整父链名称（自芯片根到直接父节点） */
-  ancestorNames?: string[];
+  /** 对端缺失时是否可同步（功能配置/功能模块对端均已存在时为 true；已存在时为 false） */
+  syncable: boolean;
+  /** 对端缺少的功能配置（按 uri 比对） */
+  missingFunctions: { uri: string; name: string }[];
+  /** 对端缺少的PCHUB功能模块（按 uuid 比对） */
+  missingModules: { uuid: string; name: string }[];
 }
 
 export interface ProductSyncCompareItem {
@@ -51,6 +39,14 @@ export interface ProductSyncCompareItem {
   name: string;
   peerStatus: 'missing' | 'exists' | 'model_conflict';
   modelConflictUuid?: string;
+  /** 对端已存在产品时，配置同步的目标产品uuid */
+  peerProductUuid?: string;
+  /** 对端已存在产品时的基本信息 */
+  peerProduct?: { uuid: string; model: string; name: string };
+  /** 同型号冲突时对端产品已有的OTA配置 */
+  peerOtaConfigs?: { uuid: string; name: string; version: string }[];
+  /** 同型号冲突时对端产品已有的Dongle配置 */
+  peerDongleConfigs?: { uuid: string; name: string; version: string }[];
   productFieldDiffs: ProductSyncFieldDiff[];
   chip: {
     status: 'match' | 'missing' | 'diff' | 'name_conflict';
@@ -68,7 +64,6 @@ export interface ProductSyncCompareItem {
   otaRelations: ProductSyncRelationItem[];
   otaConfigs: ProductSyncOtaConfigItem[];
   dongleConfigs: ProductSyncOtaConfigItem[];
-  appResources: ProductSyncAppResourceItem[];
   canSync: boolean;
   warnings: string[];
 }
@@ -92,8 +87,10 @@ export interface GetProductSyncStatusRes {
 }
 
 export interface PostProductSyncPushReq extends PostProductSyncCompareReq {
-  /** 冲突APP资源中选择「关联对端资源」的本端资源uuid列表；缺省一律跳过关联 */
-  usePeerResourceUuids?: string[];
+  /** 对端已存在产品时勾选同步的OTA配置uuid列表 */
+  selectedOtaConfigUuids?: string[];
+  /** 对端已存在产品时勾选同步的Dongle配置uuid列表 */
+  selectedDongleConfigUuids?: string[];
 }
 
 export interface PostProductSyncPushRes {
@@ -101,12 +98,14 @@ export interface PostProductSyncPushRes {
   pushedOtaConfigs: number;
   pushedDongleConfigs: number;
   skippedRelations: number;
-  /** 跳过的OTA功能配置关联条数（对端存在同名资源但uuid不一致且未选择关联对端资源） */
+  /** 跳过的OTA功能配置关联条数（对端缺少对应uri的功能配置） */
   skippedOtaResources: number;
-  /** 采用对端同名资源写入的功能配置关联条数 */
+  /** 按对端同uri资源uuid写入的功能配置关联条数 */
   relatedPeerResources: number;
   /** 未推送的产品（型号+原因） */
   skippedProducts: string[];
+  /** 产品本体未推送、仅同步了OTA/Dongle配置的产品（型号） */
+  configOnlyProducts: string[];
 }
 
 /** 查询推送能力状态（是否启用 + 对端平台名称） */

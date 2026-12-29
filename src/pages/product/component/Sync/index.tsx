@@ -1,20 +1,20 @@
 import type {
-  ProductSyncAppResourceItem,
   ProductSyncCompareItem,
   ProductSyncOtaConfigItem,
   ProductSyncRelationItem,
 } from '@/services/modules/product-sync';
 import { postProductSyncCompare, postProductSyncPush } from '@/services/modules/product-sync';
 import { SyncOutlined } from '@ant-design/icons';
-import { Alert, Button, Card, message, Modal, Space, Spin, Table, Tag, Typography } from 'antd';
-import { memo, useCallback, useEffect, useState } from 'react';
+import { Alert, Button, Card, Checkbox, Col, message, Modal, Row, Space, Spin, Table, Tag, Typography } from 'antd';
+import type { Dispatch, SetStateAction } from 'react';
+import { memo, useEffect, useState } from 'react';
 
 const statusMeta = (
   peer: string,
 ): Record<ProductSyncCompareItem['peerStatus'], { label: string; color: string }> => ({
   missing: { label: `${peer}不存在，可同步`, color: 'green' },
-  exists: { label: `${peer}已存在，本次不同步`, color: 'orange' },
-  model_conflict: { label: `${peer}存在同型号产品，不同步`, color: 'red' },
+  exists: { label: `${peer}已存在，可勾选同步配置`, color: 'orange' },
+  model_conflict: { label: `${peer}存在同型号产品，可勾选同步配置`, color: 'red' },
 });
 
 const SectionTitle = ({ text }: { text: string }) => (
@@ -69,12 +69,7 @@ const RelationTable = ({
       {
         title: '关联产品',
         dataIndex: 'model',
-        render: (_, relation: ProductSyncRelationItem) => (
-          <span>
-            {relation.model}
-            {relation.name ? `（${relation.name}）` : ''}
-          </span>
-        ),
+        render: (_, relation: ProductSyncRelationItem) => <span>{relation.model}</span>,
       },
       {
         title: `${peer}状态`,
@@ -93,13 +88,19 @@ const RelationTable = ({
   />
 );
 
-/** OTA/Dongle 配置列表：缺失写入、已存在列差异但跳过 */
+/** OTA/Dongle 配置列表：缺失写入、已存在列差异但跳过；已存在产品场景支持勾选缺失且功能就绪的配置 */
 const OtaConfigTable = ({
   peer,
   configs,
+  selectable,
+  selectedUuids,
+  onToggle,
 }: {
   peer: string;
   configs: ProductSyncOtaConfigItem[];
+  selectable?: boolean;
+  selectedUuids?: string[];
+  onToggle?: (uuid: string, checked: boolean) => void;
 }) => (
   <Table
     size="small"
@@ -119,119 +120,182 @@ const OtaConfigTable = ({
       ),
     }}
     columns={[
-      { title: '名称', dataIndex: 'name', ellipsis: true },
-      { title: '版本号', dataIndex: 'version', width: 120 },
+      ...(selectable
+        ? [
+            {
+              title: '',
+              width: 44,
+              render: (_: unknown, r: ProductSyncOtaConfigItem) => (
+                <Checkbox
+                  checked={selectedUuids?.includes(r.uuid) ?? false}
+                  disabled={r.peerStatus !== 'missing' || !r.syncable}
+                  onChange={(e) => onToggle?.(r.uuid, e.target.checked)}
+                />
+              ),
+            },
+          ]
+        : []),
       {
-        title: `${peer}状态`,
-        width: 180,
-        render: (_, r: ProductSyncOtaConfigItem) =>
-          r.peerStatus === 'missing' ? (
-            <Tag color="green">{peer}缺失，推送时写入</Tag>
-          ) : (
-            <Tag color="orange">
-              {peer}已存在，跳过{r.fieldDiffs.length ? '（有差异）' : ''}
-            </Tag>
-          ),
-      },
-    ]}
-  />
-);
-
-/** 冲突资源表（对端同名但uuid不一致）：父链对比 + 管理员选择关联对端资源或跳过；未确认行高亮提示 */
-const ConflictResourceTable = ({
-  peer,
-  resources,
-  choices,
-  onChange,
-}: {
-  peer: string;
-  resources: ProductSyncAppResourceItem[];
-  choices: Record<string, 'peer' | 'skip'>;
-  onChange: (uuid: string, value: 'peer' | 'skip') => void;
-}) => (
-  <Table
-    size="small"
-    rowKey="uuid"
-    pagination={false}
-    dataSource={resources}
-    onRow={(r: ProductSyncAppResourceItem) => ({
-      style: {
-        backgroundColor: choices[r.uuid] ? '#f6ffed' : '#fff7e6',
-      },
-    })}
-    columns={[
-      {
-        title: '本端资源',
-        render: (_, r: ProductSyncAppResourceItem) => (
-          <div>
-            <b>{r.name}</b>
-            <div style={{ color: '#999', fontSize: 12 }}>
-              父链：{r.ancestorNames?.length ? r.ancestorNames.join(' / ') : '-'}
-            </div>
-          </div>
-        ),
+        title: '名称',
+        dataIndex: 'name',
+        render: (name: string) => <span style={{ wordBreak: 'break-word' }}>{name}</span>,
       },
       {
-        title: `${peer}资源（在用，不同步本体）`,
-        render: (_, r: ProductSyncAppResourceItem) => (
-          <div>
-            <b>{r.peerName || '-'}</b>
-            <div style={{ color: '#999', fontSize: 12 }}>uuid: {r.peerUuid}</div>
-            <div style={{ color: '#999', fontSize: 12 }}>
-              父链：{r.peerAncestorNames?.length ? r.peerAncestorNames.join(' / ') : '-'}
-            </div>
-          </div>
-        ),
-      },
-      {
-        title: '处理方式',
-        width: 250,
-        render: (_, r: ProductSyncAppResourceItem) => {
-          const choice = choices[r.uuid];
-          return (
-            <Space size={8}>
-              {/* 双按钮代替 Radio/Segmented：无预选中态，点击即选中 */}
-              <Button
-                size="small"
-                type={choice === 'skip' ? 'primary' : 'default'}
-                onClick={() => onChange(r.uuid, 'skip')}
-              >
-                跳过关联
-              </Button>
-              <Button
-                size="small"
-                type={choice === 'peer' ? 'primary' : 'default'}
-                danger={choice === 'peer'}
-                onClick={() => onChange(r.uuid, 'peer')}
-              >
-                关联对端
-              </Button>
-              {!choice && <Tag color="orange">待确认</Tag>}
-            </Space>
-          );
+        title: '版本号',
+        dataIndex: 'version',
+        width: 280,
+        render: (version: string, r: ProductSyncOtaConfigItem) => {
+          if (r.peerStatus === 'exists') {
+            return (
+              <Space size={4} wrap>
+                <span>{version}</span>
+                <Tag>
+                  {peer}已存在{r.fieldDiffs.length ? '（有差异）' : ''}
+                </Tag>
+              </Space>
+            );
+          }
+          if (!r.syncable) {
+            const missingText = [
+              ...r.missingFunctions.map((f) => f.uri || f.name),
+              ...r.missingModules.map((m) => `模块：${m.name}`),
+            ].join('、');
+            return (
+              <div>
+                <Space size={4} wrap={false}>
+                  <span style={{ whiteSpace: 'nowrap' }}>{version}</span>
+                  <Tag color="red" style={{ marginRight: 0, whiteSpace: 'nowrap' }}>
+                    对端缺少功能配置
+                  </Tag>
+                </Space>
+                <div
+                  style={{
+                    color: '#999',
+                    fontSize: 12,
+                    whiteSpace: 'normal',
+                    wordBreak: 'break-all',
+                  }}
+                >
+                  缺少：{missingText}
+                </div>
+              </div>
+            );
+          }
+          return version;
         },
       },
     ]}
   />
 );
 
+/** 对端同名产品已有的配置列表（只读，用于左右对比） */
+const PeerConfigTable = ({
+  configs,
+}: {
+  configs: { uuid: string; name: string; version: string }[];
+}) =>
+  configs.length ? (
+    <Table
+      size="small"
+      rowKey="uuid"
+      pagination={false}
+      dataSource={configs}
+      columns={[
+        {
+          title: '名称',
+          dataIndex: 'name',
+          render: (name: string) => <span style={{ wordBreak: 'break-word' }}>{name}</span>,
+        },
+        { title: '版本号', dataIndex: 'version', width: 100 },
+      ]}
+    />
+  ) : (
+    <div style={{ color: '#999' }}>无</div>
+  );
+
 const CompareItemBlock = memo(
   ({
     item,
     peerName,
-    resourceChoices,
-    onResourceChoice,
+    selectedOtaUuids,
+    selectedDongleUuids,
+    onToggleOta,
+    onToggleDongle,
   }: {
     item: ProductSyncCompareItem;
     peerName: string;
-    resourceChoices: Record<string, 'peer' | 'skip'>;
-    onResourceChoice: (uuid: string, value: 'peer' | 'skip') => void;
+    selectedOtaUuids: string[];
+    selectedDongleUuids: string[];
+    onToggleOta: (uuid: string, checked: boolean) => void;
+    onToggleDongle: (uuid: string, checked: boolean) => void;
   }) => {
     // 对端存在同名但uuid不同的芯片：产品跳过同步，卡片标红
     const chipConflict = item.peerStatus === 'missing' && item.chip.status === 'name_conflict';
     const meta = chipConflict
       ? { label: `${peerName}存在同名芯片，跳过同步`, color: 'red' }
       : statusMeta(peerName)[item.peerStatus];
+    const isConfigOnlyMode = item.peerStatus === 'exists' || item.peerStatus === 'model_conflict';
+    const [diffExpanded, setDiffExpanded] = useState(false);
+    const renderProductFieldDiffs = () => {
+      if (!item.productFieldDiffs.length) return null;
+      return (
+        <>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <SectionTitle text={`产品字段差异（本端 vs ${peerName}，仅展示不覆盖）`} />
+            <Button type="link" size="small" onClick={() => setDiffExpanded((v) => !v)}>
+              {diffExpanded ? '收起' : '展开'}
+            </Button>
+          </div>
+          {diffExpanded && (
+            <Table
+              size="small"
+              rowKey="key"
+              pagination={false}
+              columns={diffTableColumns(peerName)}
+              dataSource={item.productFieldDiffs}
+            />
+          )}
+        </>
+      );
+    };
+    const renderLocalOtaTable = () =>
+      item.otaConfigs.length ? (
+        <OtaConfigTable
+          peer={peerName}
+          configs={item.otaConfigs}
+          selectable={isConfigOnlyMode}
+          selectedUuids={selectedOtaUuids}
+          onToggle={onToggleOta}
+        />
+      ) : (
+        <div style={{ color: '#999' }}>无</div>
+      );
+    const renderLocalDongleTable = () =>
+      item.dongleConfigs.length ? (
+        <OtaConfigTable
+          peer={peerName}
+          configs={item.dongleConfigs}
+          selectable={isConfigOnlyMode}
+          selectedUuids={selectedDongleUuids}
+          onToggle={onToggleDongle}
+        />
+      ) : (
+        <div style={{ color: '#999' }}>无</div>
+      );
+    const renderConfigTables = () => (
+      <>
+        <SectionTitle text="OTA配置" />
+        {renderLocalOtaTable()}
+        <SectionTitle text="Dongle配置" />
+        {renderLocalDongleTable()}
+      </>
+    );
     return (
       <Card
         size="small"
@@ -239,9 +303,8 @@ const CompareItemBlock = memo(
         styles={{ body: { paddingTop: 12 } }}
         title={
           <Space size={8} wrap>
-            <Tag color={meta.color}>{meta.label}</Tag>
             <b>{item.model}</b>
-            <span style={{ fontWeight: 400, color: '#666' }}>{item.name || '-'}</span>
+            <Tag color={meta.color}>{meta.label}</Tag>
           </Space>
         }
       >
@@ -254,23 +317,6 @@ const CompareItemBlock = memo(
             style={{ marginBottom: 4 }}
           />
         ))}
-
-        {item.peerStatus === 'exists' && (
-          <>
-            <SectionTitle text={`产品字段差异（本端 vs ${peerName}，仅展示不覆盖）`} />
-            {item.productFieldDiffs.length ? (
-              <Table
-                size="small"
-                rowKey="key"
-                pagination={false}
-                columns={diffTableColumns(peerName)}
-                dataSource={item.productFieldDiffs}
-              />
-            ) : (
-              <div style={{ color: '#999' }}>字段完全一致</div>
-            )}
-          </>
-        )}
 
         {item.peerStatus === 'missing' && (
           <>
@@ -302,63 +348,7 @@ const CompareItemBlock = memo(
                   {item.sku.codes.length > 0 && `：${item.sku.codes.join('、')}`}
                 </div>
 
-                <SectionTitle text="OTA配置" />
-                {item.otaConfigs.length ? (
-                  <OtaConfigTable peer={peerName} configs={item.otaConfigs} />
-                ) : (
-                  <div style={{ color: '#999' }}>无</div>
-                )}
-
-                <SectionTitle text="Dongle配置" />
-                {item.dongleConfigs.length ? (
-                  <OtaConfigTable peer={peerName} configs={item.dongleConfigs} />
-                ) : (
-                  <div style={{ color: '#999' }}>无</div>
-                )}
-
-                {item.appResources.length > 0 && (
-                  <>
-                    <SectionTitle text="功能配置引用的APP资源" />
-                    {item.appResources.some((r) => r.peerStatus !== 'conflict') && (
-                      <Space size={4} wrap>
-                        {item.appResources
-                          .filter((r) => r.peerStatus !== 'conflict')
-                          .map((r) => (
-                            <Tag
-                              key={r.uuid}
-                              color={r.peerStatus === 'exists' ? 'green' : 'orange'}
-                            >
-                              {r.name}
-                              {r.peerStatus === 'missing' &&
-                                (r.missingAncestors?.length
-                                  ? `（将自动同步，补父链：${r.missingAncestors
-                                      .map((m) => m.name)
-                                      .join('、')}）`
-                                  : r.ancestorNames?.length
-                                  ? `（将自动同步，父链 ${r.ancestorNames.join('/')} 已存在）`
-                                  : '（将自动同步）')}
-                            </Tag>
-                          ))}
-                      </Space>
-                    )}
-                    {item.appResources.some((r) => r.peerStatus === 'conflict') && (
-                      <>
-                        <Alert
-                          type="warning"
-                          showIcon
-                          style={{ margin: '4px 0' }}
-                          message={`${peerName}已存在同名但uuid不一致的资源（有固件/产品在使用，不会同步本体）。每个冲突资源必须选择处理方式后才能推送：关联对端资源（推送时功能配置直接关联到对端资源）或跳过关联（推送后请自行在对端配置关联）`}
-                        />
-                        <ConflictResourceTable
-                          peer={peerName}
-                          resources={item.appResources.filter((r) => r.peerStatus === 'conflict')}
-                          choices={resourceChoices}
-                          onChange={onResourceChoice}
-                        />
-                      </>
-                    )}
-                  </>
-                )}
+                {renderConfigTables()}
 
                 <SectionTitle text="产品关联" />
                 {item.productRelations.length ? (
@@ -385,6 +375,56 @@ const CompareItemBlock = memo(
             )}
           </>
         )}
+
+        {isConfigOnlyMode && (
+          <>
+            <Row gutter={12}>
+              <Col span={12}>
+                <SectionTitle text="本端产品" />
+                <div style={{ marginBottom: 4 }}>
+                  型号：<b>{item.model}</b>
+                  <br />
+                  uuid：{item.uuid}
+                </div>
+              </Col>
+              <Col span={12} style={{ borderLeft: '1px solid #f0f0f0', paddingLeft: 12 }}>
+                <SectionTitle
+                  text={
+                    item.peerStatus === 'exists'
+                      ? `${peerName}产品`
+                      : `${peerName}同名产品`
+                  }
+                />
+                <div style={{ marginBottom: 4 }}>
+                  型号：<b>{item.peerProduct?.model || '-'}</b>
+                  <br />
+                  uuid：{item.peerProduct?.uuid || item.peerProductUuid || '-'}
+                </div>
+              </Col>
+            </Row>
+            {renderProductFieldDiffs()}
+            <Row gutter={12}>
+              <Col span={12}>
+                <SectionTitle text="OTA配置" />
+                {renderLocalOtaTable()}
+              </Col>
+              <Col span={12} style={{ borderLeft: '1px solid #f0f0f0', paddingLeft: 12 }}>
+                <SectionTitle text="OTA配置" />
+                <PeerConfigTable configs={item.peerOtaConfigs ?? []} />
+              </Col>
+            </Row>
+            <Row gutter={12}>
+              <Col span={12}>
+                <SectionTitle text="Dongle配置" />
+                {renderLocalDongleTable()}
+              </Col>
+              <Col span={12} style={{ borderLeft: '1px solid #f0f0f0', paddingLeft: 12 }}>
+                <SectionTitle text="Dongle配置" />
+                <PeerConfigTable configs={item.peerDongleConfigs ?? []} />
+              </Col>
+            </Row>
+          </>
+        )}
       </Card>
     );
   },
@@ -402,14 +442,21 @@ const Sync = ({
   const [items, setItems] = useState<ProductSyncCompareItem[]>([]);
   const [peerConfigured, setPeerConfigured] = useState(true);
   const [peerName, setPeerName] = useState('对端');
-  // 冲突APP资源处理选择（key=本端资源uuid，value=peer-关联对端资源/skip-跳过），默认跳过
-  const [resourceChoices, setResourceChoices] = useState<Record<string, 'peer' | 'skip'>>({});
+  // 对端已存在产品时勾选同步的缺失 OTA / Dongle 配置，默认不选
+  const [selectedOtaUuids, setSelectedOtaUuids] = useState<string[]>([]);
+  const [selectedDongleUuids, setSelectedDongleUuids] = useState<string[]>([]);
   // 关闭动画期间保留内容，动画结束后再清空，避免关闭时重渲染卡顿
   const [innerUuids, setInnerUuids] = useState<string[]>();
 
-  const handleResourceChoice = useCallback((uuid: string, value: 'peer' | 'skip') => {
-    setResourceChoices((prev) => ({ ...prev, [uuid]: value }));
-  }, []);
+  const toggleUuid = (
+    setter: Dispatch<SetStateAction<string[]>>,
+    uuid: string,
+    checked: boolean,
+  ) => {
+    setter((prev) =>
+      checked ? [...prev, uuid] : prev.filter((item) => item !== uuid),
+    );
+  };
 
   useEffect(() => {
     if (uuids?.length) setInnerUuids(uuids);
@@ -419,7 +466,8 @@ const Sync = ({
     const list = target ?? innerUuids;
     if (!list?.length) return;
     setItems([]);
-    setResourceChoices({});
+    setSelectedOtaUuids([]);
+    setSelectedDongleUuids([]);
     setComparing(true);
     postProductSyncCompare({ uuids: list })
       .then((res) => {
@@ -434,24 +482,29 @@ const Sync = ({
   const runPush = () => {
     if (!innerUuids?.length) return;
     setPushing(true);
-    const usePeerResourceUuids = Object.entries(resourceChoices)
-      .filter(([, value]) => value === 'peer')
-      .map(([key]) => key);
-    postProductSyncPush({ uuids: innerUuids, usePeerResourceUuids })
+    postProductSyncPush({
+      uuids: innerUuids,
+      selectedOtaConfigUuids: selectedOtaUuids,
+      selectedDongleConfigUuids: selectedDongleUuids,
+    })
       .then((res) => {
-        const skippedText = res.skippedProducts?.length
-          ? `；未推送：${res.skippedProducts.join('、')}`
-          : '';
-        const otaText = res.pushedOtaConfigs ? `，OTA配置 ${res.pushedOtaConfigs} 个` : '';
-        const dongleText = res.pushedDongleConfigs
-          ? `，Dongle配置 ${res.pushedDongleConfigs} 条`
-          : '';
-        const peerResourceText = res.relatedPeerResources
-          ? `，采用对端资源关联 ${res.relatedPeerResources} 条`
-          : '';
-        message.success(
-          `推送完成：新增产品 ${res.pushed} 个${otaText}${dongleText}${peerResourceText}，跳过关联 ${res.skippedRelations} 条，跳过功能配置关联 ${res.skippedOtaResources} 条${skippedText}`,
-        );
+        const parts: string[] = [];
+        if (res.pushed) parts.push(`新增产品 ${res.pushed} 个`);
+        if (res.configOnlyProducts?.length) {
+          parts.push(`同步配置 ${res.configOnlyProducts.length} 个产品`);
+        }
+        if (res.pushedOtaConfigs) parts.push(`OTA配置 ${res.pushedOtaConfigs} 个`);
+        if (res.pushedDongleConfigs) {
+          parts.push(`Dongle配置 ${res.pushedDongleConfigs} 条`);
+        }
+        if (res.skippedRelations) parts.push(`跳过关联 ${res.skippedRelations} 条`);
+        if (res.skippedOtaResources) {
+          parts.push(`跳过功能配置 ${res.skippedOtaResources} 条`);
+        }
+        if (res.skippedProducts?.length) {
+          parts.push(`未推送：${res.skippedProducts.join('、')}`);
+        }
+        message.success(`推送完成${parts.length ? `：${parts.join('，')}` : ''}`);
         onClose?.(true);
       })
       .finally(() => setPushing(false));
@@ -467,13 +520,10 @@ const Sync = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uuids]);
 
-  const canPush = items.some((item) => item.canSync);
-  // 存在冲突APP资源（对端同名不同uuid）时：每个冲突项必须由用户明确做出选择
-  //（选「关联对端资源」或保持「跳过关联」后确认），否则推送按钮置灰
-  const conflictUuids = items.flatMap((item) =>
-    item.appResources.filter((r) => r.peerStatus === 'conflict').map((r) => r.uuid),
-  );
-  const hasUnresolvedConflict = conflictUuids.some((uuid) => !resourceChoices[uuid]);
+  const canPush =
+    items.some((item) => item.canSync) ||
+    selectedOtaUuids.length > 0 ||
+    selectedDongleUuids.length > 0;
 
   return (
     <Modal
@@ -482,9 +532,18 @@ const Sync = ({
       afterClose={() => {
         setInnerUuids(undefined);
         setItems([]);
-        setResourceChoices({});
+        setSelectedOtaUuids([]);
+        setSelectedDongleUuids([]);
       }}
-      width={720}
+      width={
+        items.some(
+          (item) =>
+            item.peerStatus === 'model_conflict' ||
+            item.peerStatus === 'exists',
+        )
+          ? 1120
+          : 720
+      }
       maskClosable={false}
       onCancel={() => onClose?.()}
       footer={
@@ -504,12 +563,7 @@ const Sync = ({
               <Button
                 key="push"
                 type="primary"
-                disabled={!canPush || hasUnresolvedConflict}
-                title={
-                  hasUnresolvedConflict
-                    ? '存在未处理的同名APP资源冲突，请在资源列表中选择处理方式'
-                    : undefined
-                }
+                disabled={!canPush}
                 loading={pushing}
                 onClick={runPush}
               >
@@ -540,8 +594,12 @@ const Sync = ({
               key={item.uuid}
               item={item}
               peerName={peerName}
-              resourceChoices={resourceChoices}
-              onResourceChoice={handleResourceChoice}
+              selectedOtaUuids={selectedOtaUuids}
+              selectedDongleUuids={selectedDongleUuids}
+              onToggleOta={(uuid, checked) => toggleUuid(setSelectedOtaUuids, uuid, checked)}
+              onToggleDongle={(uuid, checked) =>
+                toggleUuid(setSelectedDongleUuids, uuid, checked)
+              }
             />
           ))}
         </Space>
