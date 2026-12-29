@@ -191,9 +191,12 @@ export default () => {
         activeKey={tabKey}
         onChange={setTabKey}
         tabBarStyle={isSuperAdmin ? undefined : { display: 'none' }}
-      >
-        <Tabs.TabPane tab="产品列表" key="list">
-          <ProTable<GetProductListRes, GetProductListReq>
+        items={[
+          {
+            key: 'list',
+            label: '产品列表',
+            children: (
+              <ProTable<GetProductListRes, GetProductListReq>
         actionRef={actionRef}
         rowKey="uuid"
         bordered={true}
@@ -541,13 +544,13 @@ export default () => {
           },
         ]}
       />
-        </Tabs.TabPane>
-        {isSuperAdmin && (
-          <Tabs.TabPane tab="扩展属性" key="attrs">
-            <AttrDict />
-          </Tabs.TabPane>
-        )}
-      </Tabs>
+            ),
+          },
+          ...(isSuperAdmin
+            ? [{ key: 'attrs', label: '扩展属性', children: <AttrDict /> }]
+            : []),
+        ]}
+      />
       <ChipMigrate
         product={chipMigrateProduct}
         onClose={() => setChipMigrateProduct(undefined)}
