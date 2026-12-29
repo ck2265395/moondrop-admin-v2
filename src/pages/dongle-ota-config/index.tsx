@@ -23,8 +23,11 @@ const getEnableValidationError = (record: GetDongleOtaConfigIndexRes) => {
   if (!record.name.trim() || !record.version.trim()) {
     return '请先填写名称和版本号';
   }
-  if (/_副本\d*$/.test(record.name.trim()) || /_副本\d*$/.test(record.version.trim())) {
-    return '请先修改名称和版本号，移除“_副本”后缀';
+  if (
+    /(_副本|_copy)\d*$/.test(record.name.trim()) ||
+    /(_副本|_copy)\d*$/.test(record.version.trim())
+  ) {
+    return '请先修改名称和版本号，移除“_副本”或“_copy”后缀';
   }
   if (!record.file) {
     return '请先上传固件包';
@@ -257,7 +260,7 @@ export default () => {
                 Modal.confirm({
                   title: `创建「${record.name}」的副本？`,
                   content:
-                    '将复制当前配置（不含固件包）。副本名称与版本号会添加“_副本”后缀，副本默认禁用。',
+                    '将复制当前配置（不含固件包）。副本名称与版本号会添加“_copy”后缀，副本默认禁用。',
                   okText: '创建副本',
                   cancelText: '取消',
                   onOk: () => duplicateConfig(record),

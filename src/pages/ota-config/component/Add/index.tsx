@@ -311,6 +311,8 @@ export default (props: Props) => {
         const values = val as FormData;
         const newValues: PostOtaConfigReq = {
           ...values,
+          name: values.name.trim(),
+          version: values.version?.trim(),
           file:
             values.type === OtaConfigType.CONFIG && !values.isSeparatedVersion
               ? values.file?.[0]
@@ -382,7 +384,10 @@ export default (props: Props) => {
       <ProFormText
         name="name"
         label="名称"
-        rules={[{ required: true, message: "请输入" }]}
+        rules={[
+          { required: true, message: "请输入" },
+          { whitespace: true, message: "名称不能为纯空格" },
+        ]}
       />
       <Form.Item noStyle shouldUpdate={(prev, next) => prev.type !== next.type}>
         {() => {
@@ -392,7 +397,13 @@ export default (props: Props) => {
               <ProFormText
                 name="version"
                 label="版本号"
-                rules={[{ required: true, message: "请输入" }]}
+                rules={[
+                  { required: true, message: "请输入" },
+                  {
+                    pattern: /^[0-9A-Za-z._-]+$/,
+                    message: "版本号只能包含字母、数字、点（.）、下划线（_）和中划线（-）",
+                  },
+                ]}
               />
             )
           );

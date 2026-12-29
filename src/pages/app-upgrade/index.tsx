@@ -306,6 +306,7 @@ const EditUpgrade = ({
       onFinish={(values) => {
         const payload: PostAppUpgradeReq = {
           ...values,
+          version: values.version.trim(),
           downloadUrl: values.downloadUrl?.[0],
           fileSize: values.fileSize ? Number(values.fileSize) : undefined,
         };
@@ -313,7 +314,17 @@ const EditUpgrade = ({
         return submitService(request).catch(() => false);
       }}
     >
-      <ProFormText name="version" label="版本号" rules={[{ required: true, message: '请输入' }]} />
+      <ProFormText
+        name="version"
+        label="版本号"
+        rules={[
+          { required: true, message: '请输入' },
+          {
+            pattern: /^[0-9A-Za-z._-]+$/,
+            message: '版本号只能包含字母、数字、点（.）、下划线（_）和中划线（-）',
+          },
+        ]}
+      />
       <ProFormSelect
         name="platform"
         label="平台"

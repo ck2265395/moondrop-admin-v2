@@ -106,6 +106,8 @@ export default (props: Props) => {
         const values = val as FormData;
         const newValues: PostDongleOtaConfigReq = {
           ...values,
+          name: values.name.trim(),
+          version: values.version.trim(),
           file: values.file?.[0],
           status: values.status ? 1 : 0,
         };
@@ -132,13 +134,22 @@ export default (props: Props) => {
         name="name"
         label="名称"
         fieldProps={{ maxLength: 250 }}
-        rules={[{ required: true, message: '请输入' }]}
+        rules={[
+          { required: true, message: '请输入' },
+          { whitespace: true, message: '名称不能为纯空格' },
+        ]}
       />
       <ProFormText
         name="version"
         label="版本号"
         fieldProps={{ maxLength: 50 }}
-        rules={[{ required: true, message: '请输入' }]}
+        rules={[
+          { required: true, message: '请输入' },
+          {
+            pattern: /^[0-9A-Za-z._-]+$/,
+            message: '版本号只能包含字母、数字、点（.）、下划线（_）和中划线（-）',
+          },
+        ]}
       />
       <Form.Item
         name="file"
