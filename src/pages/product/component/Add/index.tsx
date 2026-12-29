@@ -517,8 +517,6 @@ export default (props: Props) => {
         maskClosable: false,
         width: md ? 480 : '100%',
         getContainer: undefined,
-        // 预渲染抽屉内容，避免 useForm 实例未连接 Form 的控制台警告
-        forceRender: true,
       }}
       trigger={trigger ?? <Button type="primary">{data?.uuid ? '编辑' : '新建'}</Button>}
       onFinish={handleSubmit}

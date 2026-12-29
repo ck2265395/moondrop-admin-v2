@@ -105,8 +105,6 @@ const Relation = ({
         width: md ? 460 : '100%',
         maskClosable: false,
         getContainer: undefined,
-        // 预渲染抽屉内容，避免 useForm 实例未连接 Form 的控制台警告
-        forceRender: true,
       }}
       onVisibleChange={(visible) => {
         if (visible) {
@@ -323,6 +321,17 @@ export default () => {
             align: 'center',
             title: '型号',
             dataIndex: 'model',
+            valueType: 'select',
+            fieldProps: {
+              showSearch: true,
+              optionFilterProp: 'label',
+              allowClear: true,
+              placeholder: '请选择型号',
+            },
+            request: async () => {
+              const res = await getProductAll({});
+              return res.map((item) => ({ label: item.model, value: item.model }));
+            },
           },
           {
             align: 'center',
