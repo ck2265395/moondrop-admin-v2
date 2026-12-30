@@ -43,6 +43,7 @@ export default {
   'menu.admin': 'Administrators',
   'menu.systemInfo': 'System Info',
   'menu.systemConfig': 'System Config',
+  'menu.esaCache': 'Cache Management',
   'menu.operationLog': 'Operation Logs',
   'menu.loginLog': 'Login Logs',
   'menu.userDestroyLog': 'User Deletion Logs',

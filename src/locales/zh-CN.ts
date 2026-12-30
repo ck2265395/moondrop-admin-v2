@@ -43,6 +43,7 @@ export default {
   'menu.admin': '管理员',
   'menu.systemInfo': '系统信息',
   'menu.systemConfig': '系统配置',
+  'menu.esaCache': '缓存管理',
   'menu.operationLog': '操作日志',
   'menu.loginLog': '登录日志',
   'menu.userDestroyLog': '用户注销记录',
