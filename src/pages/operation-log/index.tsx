@@ -786,6 +786,7 @@ const ACTION_ENUM = {
   backfill: { text: "回填" },
   "sync-push": { text: "推送同步" },
   "sync-receive": { text: "接收同步" },
+  purge: { text: "刷新缓存" },
 };
 
 /** 模块英文标识 → 中文展示 */
@@ -830,6 +831,7 @@ const MODULE_ENUM: Record<string, string> = {
   "headphone-model": "耳机型号",
   "global-config": "全局配置",
   "short-link": "短链管理",
+  "esa-cache": "ESA 缓存",
 };
 
 const moduleText = (module: string): string => MODULE_ENUM[module] || module;
@@ -842,6 +844,7 @@ const ACTION_COLOR: Record<string, string> = {
   audit: "gold",
   "sync-push": "purple",
   "sync-receive": "purple",
+  purge: "cyan",
 };
 
 export default () => {
